@@ -191,8 +191,17 @@ function out_(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
 }
 
-/** شغّلها مرة واحدة من المحرر للتأكد من الصلاحيات وإنشاء الأوراق والمجلد. */
+/** شغّلها مرة واحدة من المحرر للتأكد من الصلاحيات وإنشاء الأوراق والمجلد.
+ *  إن لم يكن هناك رمز إدخال، تولّد رمزًا عشوائيًا من 6 أرقام وتكتبه في ورقة «الإعدادات». */
 function setup() {
+  const props = PropertiesService.getScriptProperties();
+  let pass = props.getProperty('PASS');
+  if (!pass) {
+    pass = String(Math.floor(100000 + Math.random() * 900000));
+    props.setProperty('PASS', pass);
+  }
+  const cfg = sheet_('الإعدادات', ['البند', 'القيمة']);
+  cfg.getRange(2, 1, 1, 2).setValues([['رمز الإدخال للإدارات', pass]]);
   sheet_(SHEET_ENTRIES, ['dept', 'json', 'updated_at', 'by_name', 'by_role']);
   sheet_(SHEET_MEDIA, ['id', 'dept', 'json', 'uploaded_at']);
   sheet_(SHEET_VIEW, ['الإدارة', 'المؤشر', 'عام 2026', 'الإجمالي منذ التأسيس', 'أدخلها', 'الصفة', 'آخر تحديث']);
