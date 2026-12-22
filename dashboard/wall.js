@@ -215,6 +215,17 @@
       btn.addEventListener("click", () => window.print());
       card.appendChild(btn);
     }
+    /* أول قسم في التقرير المختار لا يبدأ بصفحة جديدة، حتى لا تبقى الصفحة الأولى فارغة تحت الترويسة */
+    const markFirst = () => {
+      const sel = document.getElementById("f-report");
+      const kind = (sel && sel.value) || "full";
+      document.querySelectorAll(".rt-print-first").forEach((el) => el.classList.remove("rt-print-first"));
+      const first = [...document.querySelectorAll(".rt .rt-hero, .rt .rt-sec")].find((el) => el.classList.contains("in-" + kind));
+      if (first) first.classList.add("rt-print-first");
+    };
+    window.addEventListener("beforeprint", markFirst);
+    document.addEventListener("change", (e) => { if (e.target.id === "f-report") markFirst(); });
+    markFirst();
   }
   /* شاشة المقر: تُعاد الحركة كل 10 دقائق حتى تبقى الشاشة حيّة */
   if (window.RATTIL_MODE === "screen") setInterval(replay, 10 * 60 * 1000);

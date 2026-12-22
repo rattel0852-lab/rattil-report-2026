@@ -61,4 +61,4 @@ html.rt-mode-desk .wl-exit,html.rt-mode-desk #show-start{display:none}
 }
 /* التقارير: زر التصدير، ولوحة المقر لا تُطبع */
 .wl-print{align-self:flex-start;padding:10px 22px;font-size:15px}
-@media print{#wall,.rt-gate,.wl-print{display:none!important}}
+@media print{#wall,.rt-gate,.wl-print{display:none!important}.rt .rt-print-first{break-before:auto!important;page-break-before:auto!important}}
