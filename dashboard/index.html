@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>لوحة أداء الخطة التشغيلية لجمعية رتّل 2027</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+<script src="config.js"></script>
+<script src="shim.js"></script>
+</head>
+<body>
+<div id="dash-root">
+<canvas class="rt-clock" id="rt-clock" dir="rtl" width="760" height="128" role="img" aria-label="الساعة والتاريخ" hidden></canvas>
+<div class="rt" dir="rtl" lang="ar" data-read>
+<div class="rt-showbar" id="screen" role="toolbar" aria-label="التحكم في العرض">
+  <div class="rt-prog" aria-hidden="true"><i></i></div>
+  <div class="rt-showctl">
+    <span class="rt-clock-slot" aria-hidden="true"></span>
+    <span class="rt-fresh" data-draw="fresh">—</span>
+    <span class="rt-dots">
+      <button type="button" class="rt-dot" data-i="0" aria-label="الافتتاحية"></button>
+      <button type="button" class="rt-dot" data-i="1" aria-label="المؤشرات الرئيسية"></button>
+      <button type="button" class="rt-dot" data-i="2" aria-label="الركائز"></button>
+      <button type="button" class="rt-dot" data-i="3" aria-label="الإدارات"></button>
+      <button type="button" class="rt-dot" data-i="4" aria-label="المسؤولون"></button>
+      <button type="button" class="rt-dot" data-i="5" aria-label="المؤشرات الاستراتيجية 1"></button>
+      <button type="button" class="rt-dot" data-i="6" aria-label="المؤشرات الاستراتيجية 2"></button>
+      <button type="button" class="rt-dot" data-i="7" aria-label="التنبيهات"></button>
+      <button type="button" class="rt-dot" data-i="8" aria-label="أبرز الإنجازات"></button>
+    </span>
+    <button type="button" class="rt-btn" id="show-prev" aria-label="الصفحة السابقة">السابق</button>
+    <button type="button" class="rt-btn" id="show-pause">إيقاف مؤقت</button>
+    <button type="button" class="rt-btn" id="show-play" hidden>استئناف</button>
+    <button type="button" class="rt-btn" id="show-next" aria-label="الصفحة التالية">التالي</button>
+    <button type="button" class="rt-btn" id="show-exit">خروج</button>
+  </div>
+</div>
+
+<p class="rt-conn" id="conn-alert" role="alert" hidden><svg class="rt-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4"/><circle cx="12" cy="17" r=".6"/></svg>تعذّر تحديث البيانات من Google Sheets، والأرقام المعروضة هي آخر ما تم تحميله. تحقق من الاتصال ثم حدّث الصفحة.</p>
+
+<div class="rt-print-head" aria-hidden="true">
+  <img class="rt-plogo" alt="" src="logo.svg">
+  <div>
+    <b class="rp rp-full">تقرير الأداء الشهري — الخطة التشغيلية 2027</b>
+    <b class="rp rp-board">التقرير التنفيذي لمجلس الإدارة — الخطة التشغيلية 2027</b>
+    <b class="rp rp-dept">تقرير أداء الإدارة — الخطة التشغيلية 2027</b>
+    <b class="rp rp-strat">تقرير المؤشرات الاستراتيجية 2027</b>
+    <b class="rp rp-late">تقرير الأنشطة المتأخرة والتنبيهات 2027</b>
+    <small>جمعية رتّل لتحفيظ القرآن الكريم بنجران · حتى شهر <span data-draw="asof-name">—</span> · تاريخ الإصدار <span data-draw="today">—</span></small>
+  </div>
+</div>
+
+<header class="rt-hero rt-page in-full in-board" id="overview" data-embeddable>
+  <div class="rt-toprow">
+    <div class="rt-brand">
+      <img class="rt-logo" alt="شعار جمعية رتّل" src="logo.svg">
+      <p class="rt-eyebrow rt-brand-txt">لوحة قياس الأداء<small>مجلس الإدارة ومدراء الإدارات</small></p>
+    </div>
+    <div class="rt-toptools rt-noshow">
+      <span class="rt-fresh" data-draw="fresh">—</span>
+      <button type="button" class="rt-btn rt-start" id="show-start">عرض على شاشة المقر</button>
+    </div>
+  </div>
+  <div class="rt-hero-grid">
+    <div class="rt-hero-txt">
+      <span class="rt-kicker">الخطة التشغيلية 2027</span>
+      <h1 class="rt-title rt-serif">لوحة أداء الخطة</h1>
+      <p class="rt-lead">بلغ الإنجاز العام للخطة <b data-draw="hl-overall" data-source="overall" data-field="العام" data-row="0">—</b>، وأُنجز <b data-draw="hl-done" data-source="summary" data-field="مكتملة" data-row="0">—</b> نشاطاً من أصل <b data-draw="hl-total" data-source="summary" data-field="عدد_الأنشطة" data-row="0">—</b>، ويوجد <b data-draw="hl-late" data-source="summary" data-field="متأخرة" data-row="0">—</b> نشاطاً متأخراً عن توزيعه الشهري.</p>
+      <p class="rt-note" id="prestart" hidden>السنة التشغيلية تبدأ في يناير 2027، وستمتلئ نسب الإنجاز والتقويم الشهري تلقائياً كلما أدخلت الإدارات المحقق في الشيت.</p>
+      <div class="rt-hmini">
+        <div class="rt-hm"><svg class="rt-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg><span>صحة الخطة</span><b data-draw="v" data-source="health" data-field="صحة_الخطة" data-row="0" data-fmt="pct">—</b><em data-draw="v" data-source="health" data-field="التقدير" data-row="0" data-fmt="grade">—</em></div>
+        <div class="rt-hm"><svg class="rt-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg><span>المؤشرات المتحققة</span><b><span data-draw="v" data-source="stratStatus" data-field="تحقق" data-row="0" data-fmt="int">—</span> <small class="of">من</small> <span data-draw="v" data-source="stratStatus" data-field="المؤشرات" data-row="0" data-fmt="int">—</span></b></div>
+      </div>
+    </div>
+    <div class="rt-rings" data-fetchpriority="high">
+      <div class="rt-ring xl" id="ring-all"><div class="rt-ringbox dash-skeleton" data-draw="ring" data-col="العام" data-source="overall"></div><span class="rt-ring-lbl">الإنجاز العام</span><span class="rt-ring-sub">متوسط الاستراتيجي والتشغيلي</span></div>
+      <div class="rt-ring" id="ring-strat"><div class="rt-ringbox dash-skeleton" data-draw="ring" data-col="الاستراتيجي" data-source="overall"></div><span class="rt-ring-lbl">الاستراتيجي</span><span class="rt-ring-sub">18 مؤشراً</span></div>
+      <div class="rt-ring" id="ring-ops"><div class="rt-ringbox dash-skeleton" data-draw="ring" data-col="التشغيلي" data-source="overall"></div><span class="rt-ring-lbl">التشغيلي</span><span class="rt-ring-sub">أنشطة الإدارات الأربع</span></div>
+    </div>
+  </div>
+</header>
+
+<section id="exec" class="rt-page rt-sec in-full in-board band bd-sand pt-gold" data-tab="01">
+  <div class="rt-sechead">
+    <h2 class="rt-h2" data-n="01" data-k="الملخص التنفيذي">المؤشرات الرئيسية</h2>
+    <label class="rt-asof rt-noshow"><span>قياس حتى شهر</span>
+      <select class="dash-select" id="f-asof" aria-label="قياس حتى شهر"><option value="">الشهر الحالي تلقائياً</option><option value="1">يناير 2027</option><option value="2">فبراير 2027</option><option value="3">مارس 2027</option><option value="4">أبريل 2027</option><option value="5">مايو 2027</option><option value="6">يونيو 2027</option><option value="7">يوليو 2027</option><option value="8">أغسطس 2027</option><option value="9">سبتمبر 2027</option><option value="10">أكتوبر 2027</option><option value="11">نوفمبر 2027</option><option value="12">ديسمبر 2027</option></select>
+    </label>
+  </div>
+  <p class="rt-summary" id="smart-sum" data-read>
+    <span class="s-pre" hidden>لم يحن بعد موعد أي نشاط حتى الشهر المرجعي، لذلك لا يُقاس الالتزام الزمني ولا التأخر الآن. اختر شهراً من «قياس حتى شهر» لمعاينة التحليل.</span>
+    <span class="s-run">حتى شهر <b data-draw="asof-name">—</b> صحة الخطة <b data-draw="v" data-source="health" data-field="صحة_الخطة" data-row="0" data-fmt="pct">—</b> (<b data-draw="v" data-source="health" data-field="التقدير" data-row="0" data-fmt="grade">—</b>). الإنجاز الفعلي التراكمي <b data-draw="v" data-source="health" data-field="الفعلي" data-row="0" data-fmt="pct">—</b> مقابل مخطط <b data-draw="v" data-source="health" data-field="المخطط" data-row="0" data-fmt="pct">—</b>، بفجوة <b data-draw="v" data-source="health" data-field="الفجوة" data-row="0" data-fmt="pp">—</b>. الأعلى أداءً <b data-draw="v" data-source="deptHealth" data-field="الإدارة" data-row="0" data-fmt="dept">—</b> والأقل <b data-draw="dept-last" data-source="deptHealth">—</b>. يوجد <b data-draw="v" data-source="health" data-field="متأخرة_فعلياً" data-row="0" data-fmt="int">—</b> نشاط متأخر فعلياً، و<b data-draw="v" data-source="health" data-field="لم_تحدث" data-row="0" data-fmt="int">—</b> لم تُحدَّث بياناته، و<b data-draw="v" data-source="health" data-field="معرضة_للتأخر" data-row="0" data-fmt="int">—</b> معرّض للتأخر.</span>
+  </p>
+  <div class="rt-tiles">
+    <div class="rt-tile "><svg class="rt-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg><div><b data-draw="v" data-source="health" data-field="عدد_الأنشطة" data-row="0" data-fmt="int">—</b><span>إجمالي الأنشطة</span></div></div>
+    <div class="rt-tile good"><svg class="rt-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16.5 9"/></svg><div><b data-draw="v" data-source="health" data-field="مكتملة" data-row="0" data-fmt="int">—</b><span>مكتملة</span></div></div>
+    <div class="rt-tile "><svg class="rt-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l5-5 4 4 7-8"/><path d="M15 8h5v5"/></svg><div><b data-draw="v" data-source="health" data-field="في_المسار" data-row="0" data-fmt="int">—</b><span>في المسار</span></div></div>
+    <div class="rt-tile bad"><svg class="rt-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><div><b data-draw="v" data-source="health" data-field="متأخرة_فعلياً" data-row="0" data-fmt="int">—</b><span>متأخرة فعلياً</span></div></div>
+    <div class="rt-tile warn"><svg class="rt-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/><path d="M12 8v5"/><circle cx="12" cy="16.5" r=".6"/></svg><div><b data-draw="v" data-source="health" data-field="لم_تحدث" data-row="0" data-fmt="int">—</b><span>لم تُحدَّث بياناتها</span></div></div>
+    <div class="rt-tile warn"><svg class="rt-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4"/><circle cx="12" cy="17" r=".6"/></svg><div><b data-draw="v" data-source="health" data-field="معرضة_للتأخر" data-row="0" data-fmt="int">—</b><span>معرّضة للتأخر</span></div></div>
+  </div>
+  <div class="rt-execgrid">
+    <div class="rt-card" id="health-card" data-embeddable>
+      <h3><svg class="rt-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg>صحة الخطة التشغيلية</h3>
+      <div class="rt-gauge dash-skeleton" data-draw="gauge" data-source="health"></div>
+      <ul class="rt-parts">
+        <li><span>الالتزام الزمني <small>40%</small></span><b data-draw="v" data-source="health" data-field="الالتزام_الزمني" data-row="0" data-fmt="pct">—</b></li>
+        <li><span>تحديث البيانات <small>30%</small></span><b data-draw="v" data-source="health" data-field="نسبة_التحديث" data-row="0" data-fmt="pct">—</b></li>
+        <li><span>نسبة التعثر <small>30% عكسياً</small></span><b data-draw="v" data-source="health" data-field="نسبة_التعثر" data-row="0" data-fmt="pct">—</b></li>
+      </ul>
+    </div>
+    <div class="rt-card" id="pva-card" data-embeddable>
+      <h3><svg class="rt-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg>المخطط مقابل الفعلي</h3>
+      <div class="rt-pva">
+        <div><span>المخطط حتى الشهر</span><b data-draw="v" data-source="health" data-field="المخطط" data-row="0" data-fmt="pct">—</b><div class="rt-bar plan"><i data-draw="barw" data-source="health" data-field="المخطط"></i></div></div>
+        <div><span>الفعلي حتى الشهر</span><b data-draw="v" data-source="health" data-field="الفعلي" data-row="0" data-fmt="pct">—</b><div class="rt-bar"><i data-draw="barw" data-source="health" data-field="الفعلي"></i></div></div>
+      </div>
+      <div class="rt-delta">
+        <span>الفجوة</span><b data-draw="v" data-source="health" data-field="الفجوة" data-row="0" data-fmt="pp">—</b>
+        <span>التغير عن الشهر السابق</span><b data-draw="delta" data-source="health" data-field="التغير_الشهري" data-row="0">—</b>
+      </div>
+    </div>
+    <div class="rt-card rt-noshow-x" id="top-alerts" data-embeddable>
+      <h3><svg class="rt-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4"/><circle cx="12" cy="17" r=".6"/></svg>أهم التنبيهات</h3>
+      <ol class="rt-alerts dash-skeleton" data-draw="top-alerts" data-source="recs"></ol>
+    </div>
+  </div>
+</section>
+
+<section id="analysis" class="rt-sec rt-noshow in-full in-board band bd-ivory pt-navy">
+  <h2 class="rt-h2" data-n="02" data-k="التحليل الاستراتيجي">تحليل الأداء والاتجاه</h2>
+  <p class="rt-sub">ترتيب الإدارات بمؤشر صحة الخطة، لا بنسبة الإنجاز وحدها، مع تمييز التأخر الفعلي عن عدم التحديث وعن الأنشطة التي لم يحن موعدها.</p>
+  <div class="rt-two">
+    <div class="rt-card" id="trend-card" data-embeddable>
+      <h3><svg class="rt-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l5-5 4 4 7-8"/><path d="M15 8h5v5"/></svg>اتجاه الأداء الشهري</h3>
+      <div class="rt-legend2"><span class="lp">المخطط التراكمي</span><span class="la">الفعلي التراكمي</span></div>
+      <div class="rt-trend dash-skeleton" data-draw="trend" data-source="trend"></div>
+    </div>
+    <div class="rt-card" id="strat-gaps" data-embeddable>
+      <h3><svg class="rt-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg>فجوات المؤشرات الاستراتيجية</h3>
+      <div class="rt-sstat">
+        <div class="good"><b data-draw="v" data-source="stratStatus" data-field="تحقق" data-row="0" data-fmt="int">—</b><span>تحقق</span></div>
+        <div><b data-draw="v" data-source="stratStatus" data-field="جزئي" data-row="0" data-fmt="int">—</b><span>جزئي</span></div>
+        <div class="warn"><b data-draw="v" data-source="stratStatus" data-field="لم_يدخل" data-row="0" data-fmt="int">—</b><span>لم يُدخل</span></div>
+      </div>
+      <ul class="rt-gaps dash-skeleton" data-draw="gaps" data-source="strategy"></ul>
+    </div>
+  </div>
+  <p class="rt-scrollhint">اسحب الجدول أفقياً لرؤية بقية الأعمدة.</p>
+  <div class="rt-tbl-wrap" id="dept-analysis">
+    <table class="rt-tbl" data-source="deptHealth" data-row-key="الإدارة">
+      <thead><tr>
+        <th data-field="الترتيب">الترتيب</th>
+        <th data-field="الإدارة">الإدارة</th>
+        <th data-field="صحة_الخطة">صحة الخطة</th>
+        <th data-field="نسبة_الإنجاز">نسبة الإنجاز</th>
+        <th data-field="الالتزام_الزمني">الالتزام الزمني</th>
+        <th data-field="نسبة_التحديث">تحديث البيانات</th>
+        <th data-field="متأخرة_فعلياً">متأخرة فعلياً</th>
+        <th data-field="لم_تحدث">لم تُحدَّث</th>
+        <th data-field="لم_تنجز">لم تُنجز</th>
+        <th data-field="معرضة_للتأخر">معرّضة</th>
+        <th data-field="لم_يحن">لم يحن موعدها</th>
+      </tr></thead>
+      <tbody data-draw="dept-table"></tbody>
+    </table>
+  </div>
+</section>
+
+<section id="recs-sec" class="rt-sec rt-noshow in-full in-board in-late band bd-sand pt-bur">
+  <h2 class="rt-h2" data-n="03" data-k="التوصيات">لوحة التوصيات وأولويات الإدارة التنفيذية</h2>
+  <p class="rt-sub">توصيات مبنية على قواعد ثابتة من البيانات الفعلية، مرتبة حسب الأولوية وحجم الأثر.</p>
+  <div class="rt-card rt-prio" id="priorities" data-embeddable>
+    <h3><svg class="rt-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>أولويات الإدارة التنفيذية</h3>
+    <ol class="rt-alerts dash-skeleton" data-draw="priorities" data-source="recs"></ol>
+  </div>
+  <div class="rt-tbl-wrap" id="recs-table">
+    <table class="rt-tbl" data-source="recs" data-row-key="الترتيب">
+      <thead><tr>
+        <th data-field="الأولوية">الأولوية</th>
+        <th data-field="المشكلة">المشكلة</th>
+        <th data-field="الإدارة">الإدارة المعنية</th>
+        <th data-field="الإجراء">الإجراء المقترح</th>
+      </tr></thead>
+      <tbody data-draw="recs"></tbody>
+    </table>
+  </div>
+</section>
+
+<section id="pillars-sec" class="rt-page rt-sec in-full in-board in-strat band bd-ivory pt-navy" data-tab="04">
+  <h2 class="rt-h2" data-n="04" data-k="الركائز">الركائز الاستراتيجية</h2>
+  <p class="rt-sub">نسبة إنجاز كل ركيزة وعدد مؤشراتها المكتملة والجارية.</p>
+  <div class="rt-grid dash-skeleton" id="pillars" data-draw="pillars" data-source="pillars" data-embeddable></div>
+</section>
+
+<section id="depts-sec" class="rt-page rt-sec in-full in-board band bd-sand pt-gold" data-tab="05">
+  <h2 class="rt-h2" data-n="05" data-k="الإدارات">الإدارات</h2>
+  <p class="rt-sub">اضغط على بطاقة الإدارة لعرض أنشطتها في سجل الأنشطة، ولاختيارها في تقرير الإدارة.</p>
+  <div class="rt-legend"><span style="--c:var(--ok)">مكتملة</span><span style="--c:var(--gd)">قيد التنفيذ</span><span style="--c:var(--bur)">متأخرة</span><span style="--c:#E7DCCB">لم تبدأ</span></div>
+  <div class="rt-grid dash-skeleton" id="depts" data-draw="depts" data-source="depts deptStatus" data-embeddable></div>
+</section>
+
+<section id="calendar-sec" class="rt-sec rt-noshow in-full in-late band bd-ivory pt-gold">
+  <h2 class="rt-h2" data-n="06" data-k="التوزيع الشهري">التقويم الشهري وما تأخر</h2>
+  <p class="rt-sub">كل خانة تعرض الأنشطة المنفّذة من الأنشطة المجدولة في ذلك الشهر، ويُحدَّد الشهر الحالي بإطار ذهبي.</p>
+  <div class="rt-two">
+    <div class="rt-card" id="heat-card" data-embeddable>
+      <div class="rt-heat-wrap dash-skeleton" data-draw="heat" data-source="monthly"></div>
+    </div>
+    <div class="rt-card" id="late-card" data-embeddable>
+      <h3><svg class="rt-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>الأنشطة المتأخرة عن توزيعها الشهري</h3>
+      <ul class="rt-late dash-skeleton" data-draw="late" data-source="delays"></ul>
+    </div>
+  </div>
+</section>
+
+<section id="owners-sec" class="rt-page rt-sec in-full in-board band bd-sand pt-gold" data-tab="07">
+  <h2 class="rt-h2" data-n="07" data-k="المسؤولون">أداء المسؤولين</h2>
+  <p class="rt-sub">نسبة إنجاز كل مسؤول كما يحسبها الشيت، مع عدد أنشطته والمتأخر منها.</p>
+  <div class="rt-card" id="owners-card" data-embeddable>
+    <div class="rt-own dash-skeleton" data-draw="owners" data-source="ownerStats"></div>
+  </div>
+</section>
+
+<section id="traj-sec" class="rt-sec rt-noshow in-full in-strat band bd-ivory pt-navy">
+  <h2 class="rt-h2" data-n="08" data-k="الخطة الاستراتيجية">إنجاز المؤشرات الاستراتيجية في 2027</h2>
+  <p class="rt-sub">تحقّق مستهدف 2027 في <b data-draw="sg-met" data-source="stratSum" data-field="المتحققة" data-row="0">—</b> من <b data-draw="sg-all" data-source="stratSum" data-field="المؤشرات" data-row="0">—</b> مؤشراً. كل بطاقة تعرض المحقق حتى الآن، والمتبقي للوصول إلى مستهدف 2027.</p>
+  <div class="rt-traj dash-skeleton" id="traj" data-draw="traj" data-part="all" data-source="strategy stratGap" data-fetchpriority="low" data-embeddable></div>
+</section>
+
+<section id="traj-1" class="rt-page rt-showonly band bd-ivory pt-navy" data-tab="08">
+  <h2 class="rt-h2" data-n="08" data-k="الخطة الاستراتيجية">المؤشرات الاستراتيجية في 2027 (1 من 2)</h2>
+  <div class="rt-traj" data-draw="traj" data-part="1" data-source="strategy stratGap"></div>
+</section>
+
+<section id="traj-2" class="rt-page rt-showonly band bd-ivory pt-navy" data-tab="08">
+  <h2 class="rt-h2" data-n="08" data-k="الخطة الاستراتيجية">المؤشرات الاستراتيجية في 2027 (2 من 2)</h2>
+  <div class="rt-traj" data-draw="traj" data-part="2" data-source="strategy stratGap"></div>
+</section>
+
+<section id="alerts-sec" class="rt-page rt-sec in-full in-board in-late band bd-sand pt-bur" data-tab="09">
+  <h2 class="rt-h2" data-n="09" data-k="التنبيهات">الأنشطة المتأخرة والتنبيهات</h2>
+  <p class="rt-sub">حتى شهر <b data-draw="asof-name">—</b>. التأخر الفعلي غير عدم التحديث: الأول نشاط أُدخل محققه ولم يبلغ المخطط، والثاني لم يُدخل له شيء رغم حلول موعده.</p>
+  <div class="rt-three">
+    <div class="rt-card c-bad" id="list-late"><h3><svg class="rt-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>متأخرة فعلياً</h3><ul class="rt-slist dash-skeleton" data-draw="slist" data-cls="متأخر فعلياً" data-source="actStatus"></ul></div>
+    <div class="rt-card c-bad" id="list-zero"><h3><svg class="rt-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 8l8 8"/></svg>لم تُنجز رغم حلول موعدها</h3><ul class="rt-slist dash-skeleton" data-draw="slist" data-cls="لم يُنجز" data-source="actStatus"></ul></div>
+    <div class="rt-card c-warn" id="list-stale"><h3><svg class="rt-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/><path d="M12 8v5"/><circle cx="12" cy="16.5" r=".6"/></svg>لم تُحدَّث بياناتها</h3><ul class="rt-slist dash-skeleton" data-draw="slist" data-cls="لم تُحدَّث بياناته" data-source="actStatus"></ul></div>
+    <div class="rt-card c-warn" id="list-risk"><h3><svg class="rt-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4"/><circle cx="12" cy="17" r=".6"/></svg>إنذار مبكر: معرّضة للتأخر</h3><ul class="rt-slist dash-skeleton" data-draw="slist" data-cls="risk" data-source="actStatus"></ul></div>
+  </div>
+</section>
+
+<section id="wins-sec" class="rt-page rt-sec in-full in-board band bd-ivory pt-gold" data-tab="10">
+  <h2 class="rt-h2" data-n="10" data-k="الإنجازات">أبرز الإنجازات</h2>
+  <p class="rt-sub">الأنشطة التي اكتملت، والمؤشرات الاستراتيجية التي بلغت مستهدف 2027، والإدارة الأعلى صحةً في خطتها.</p>
+  <div class="rt-wins">
+    <div class="rt-card c-good" id="wins-acts"><h3><svg class="rt-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16.5 9"/></svg>أنشطة اكتملت</h3><ul class="rt-slist dash-skeleton" data-draw="wins-acts" data-source="actStatus"></ul></div>
+    <div class="rt-card c-good" id="wins-strat"><h3><svg class="rt-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>مؤشرات استراتيجية تحققت</h3><ul class="rt-slist dash-skeleton" data-draw="wins-strat" data-source="strategy"></ul></div>
+    <div class="rt-card rt-champ" id="wins-top"><svg class="rt-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg><span>الإدارة الأعلى صحةً في خطتها</span><b data-draw="v" data-source="deptHealth" data-field="الإدارة" data-row="0" data-fmt="dept">—</b><small>صحة الخطة <b data-draw="v" data-source="deptHealth" data-field="صحة_الخطة" data-row="0" data-fmt="pct">—</b> · نسبة الإنجاز <b data-draw="v" data-source="deptHealth" data-field="نسبة_الإنجاز" data-row="0" data-fmt="pct">—</b></small></div>
+  </div>
+</section>
+
+<section id="dept-report" class="rt-sec rt-deptrep in-dept band bd-sand pt-gold">
+  <h2 class="rt-h2" data-n="—" data-k="تقرير الإدارة">تقرير أداء <span data-draw="dept-name">—</span></h2>
+  <p class="rt-sub" data-draw="dept-hint">—</p>
+  <div class="rt-tiles" data-draw="dept-tiles" data-source="deptHealth"></div>
+  <div class="rt-tbl-wrap">
+    <table class="rt-tbl" data-source="actStatus" data-row-key="م">
+      <thead><tr>
+        <th data-field="النشاط">النشاط</th>
+        <th data-field="المسؤول">المسؤول</th>
+        <th data-field="التصنيف">التصنيف</th>
+        <th data-field="المخطط_حتى_الشهر">المخطط حتى الشهر</th>
+        <th data-field="الفعلي_حتى_الشهر">الفعلي حتى الشهر</th>
+        <th data-field="نسبة_الإنجاز">نسبة الإنجاز</th>
+        <th data-field="آخر_شهر_محدث">آخر تحديث</th>
+      </tr></thead>
+      <tbody data-draw="dept-acts"></tbody>
+    </table>
+  </div>
+</section>
+
+<section id="acts-sec" class="rt-sec rt-noshow in-full band bd-ivory pt-gold">
+  <h2 class="rt-h2" data-n="11" data-k="التفاصيل">سجل الأنشطة</h2>
+  <div class="rt-filters">
+    <label for="f-dept">الإدارة</label>
+    <select class="dash-select" id="f-dept" aria-label="الإدارة">
+      <option value="">كل الإدارات</option>
+      <option value="إدارة الشؤون التعليمية">الشؤون التعليمية</option>
+      <option value="إدارة العلاقات العامة والإعلام">العلاقات العامة والإعلام</option>
+      <option value="إدارة الاستدامة المالية">الاستدامة المالية</option>
+      <option value="إدارة الشؤون الإدارية والمالية">الشؤون الإدارية والمالية</option>
+    </select>
+    <label for="f-status">الحالة</label>
+    <select class="dash-select" id="f-status" aria-label="الحالة">
+      <option value="">كل الحالات</option>
+      <option value="done">مكتمل</option>
+      <option value="prog">قيد التنفيذ</option>
+      <option value="none">لم يبدأ</option>
+      <option value="late">متأخر</option>
+    </select>
+    <span class="rt-foot" data-draw="acts-count">—</span>
+  </div>
+  <div class="rt-tbl-wrap" id="acts-card">
+    <table class="rt-tbl" data-source="activities" data-row-key="م">
+      <thead><tr>
+        <th data-field="النشاط">النشاط</th>
+        <th data-field="الإدارة">الإدارة</th>
+        <th data-field="المسؤول">المسؤول</th>
+        <th data-field="إجمالي_المستهدف">المستهدف</th>
+        <th data-field="إجمالي_الإنجاز">المحقق</th>
+        <th data-field="نسبة_الإنجاز">نسبة الإنجاز</th>
+        <th data-field="الحالة">الحالة</th>
+      </tr></thead>
+      <tbody data-draw="acts"></tbody>
+    </table>
+  </div>
+</section>
+
+<section id="reports" class="rt-sec rt-noshow rt-noprint band bd-sand pt-gold">
+  <h2 class="rt-h2" data-n="12" data-k="التقارير">استخراج التقارير PDF</h2>
+  <div class="rt-card rt-repcard">
+    <div class="rt-repctl">
+      <label><svg class="rt-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg><span>نوع التقرير</span>
+        <select class="dash-select" id="f-report" aria-label="نوع التقرير">
+          <option value="full">التقرير الشهري الشامل</option>
+          <option value="board">التقرير التنفيذي المختصر لمجلس الإدارة</option>
+          <option value="dept">تقرير إدارة محددة</option>
+          <option value="strat">تقرير المؤشرات الاستراتيجية</option>
+          <option value="late">تقرير الأنشطة المتأخرة والتنبيهات</option>
+        </select>
+      </label>
+      <label class="rt-repdept"><span>الإدارة</span>
+        <select class="dash-select" id="f-repdept" aria-label="الإدارة في التقرير">
+          <option value="">اختر الإدارة</option>
+          <option value="إدارة الشؤون التعليمية">الشؤون التعليمية</option>
+          <option value="إدارة العلاقات العامة والإعلام">العلاقات العامة والإعلام</option>
+          <option value="إدارة الاستدامة المالية">الاستدامة المالية</option>
+          <option value="إدارة الشؤون الإدارية والمالية">الشؤون الإدارية والمالية</option>
+        </select>
+      </label>
+    </div>
+    <ol class="rt-steps">
+      <li>اختر نوع التقرير، وللتقرير الشهري اختر الشهر من «قياس حتى شهر» أعلى الملخص التنفيذي.</li>
+      <li>من أعلى اللوحة اضغط «مشاركة» ثم «تصدير» ثم «PDF».</li>
+      <li>يُطبع التقرير المختار وحده بترويسة الجمعية وتاريخ الإصدار.</li>
+    </ol>
+  </div>
+</section>
+
+<details class="rt-foot rt-noshow rt-sec in-full" id="defs">
+  <summary>كيف تُحسب الأرقام والمؤشرات الجديدة</summary>
+  <p><b>المؤشرات الأصلية (دون تغيير):</b> نسب الإنجاز العام والاستراتيجي والتشغيلي ونسب الركائز والإدارات والمسؤولين تأتي كما هي من تبويب «إحصائيات». و«المتأخر عن توزيعه الشهري» في الملخص الأعلى نشاط له مستهدف في شهر مضى من 2027، ومجموع محققه حتى الشهر الحالي أقل من مجموع مستهدفه حتى ذلك الشهر، ولم يكتمل.</p>
+  <p><b>الشهر المرجعي:</b> الشهر الحالي من 2027 تلقائياً (لا شيء قبل يناير 2027)، أو ما يُختار من «قياس حتى شهر».</p>
+  <p><b>المخطط حتى الشهر:</b> مجموع مستهدفات النشاط الشهرية حتى الشهر المرجعي ÷ مجموع مستهدفاته الشهرية للسنة. <b>الفعلي حتى الشهر:</b> نسبة إنجاز النشاط في الشيت (بحد أقصى 100%) موزعة على أشهر الإدخال بنسبة ما أُدخل في كل شهر. <b>الفجوة:</b> المخطط − الفعلي، بالنقاط.</p>
+  <p><b>تصنيف النشاط</b> بالترتيب: مكتمل (حالته في الشيت «مكتمل») · لم يحن موعده (لا مستهدف حتى الشهر المرجعي) · لم تُحدَّث بياناته (حلّ موعده ولا إدخال في أي شهر) · لم يُنجز (أُدخل له صفر) · متأخر فعلياً (الفعلي أقل من المخطط بأكثر من 10 نقاط) · في المسار. <b>معرّض للتأخر:</b> في المسار أو لم يحن موعده، ويستحق خلال الشهرين القادمين ربع مستهدفه السنوي أو أكثر لم يتحقق بعد.</p>
+  <p><b>صحة الخطة</b> (للخطة ولكل إدارة) = 40% الالتزام الزمني (متوسط الفعلي ÷ المخطط للأنشطة المستحقة، بحد أقصى 100%) + 30% نسبة الأنشطة المستحقة المحدَّثة + 30% (1 − نسبة المتأخرة فعلياً وغير المنجزة). التقدير: 85% فأكثر ممتازة، 70% جيدة، 50% تحتاج متابعة، أقل من ذلك حرجة. وتُرتّب الإدارات بهذا المؤشر، وعند التساوي بنسبة الإنجاز.</p>
+  <p><b>التوصيات:</b> قواعد ثابتة: أنشطة لم تُحدَّث (عالية إذا 3 فأكثر) · نشاط لم يُنجز (عالية) · متأخر فعلياً (عالية إذا الفجوة 30 نقطة فأكثر) · معرّض للتأخر (متوسطة) · إدارة صحتها أقل من 60% (عالية) · مؤشر استراتيجي أقل من 50% (عالية) أو لم تُدخل قراءته (منخفضة).</p>
+  <p><b>آخر تحميل:</b> وقت آخر قراءة ناجحة للشيت في هذا المتصفح.</p>
+</details>
+<p class="rt-sign rt-noshow">جمعية رتّل لتحفيظ القرآن الكريم بنجران · لوحة أداء الخطة التشغيلية 2027 · وفق دليل الهوية البصرية</p>
+</div>
+
+</div>
+<script src="calcs.js"></script>
+<script src="draws.js"></script>
+<script src="show.js"></script>
+</body>
+</html>
