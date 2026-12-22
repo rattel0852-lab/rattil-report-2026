@@ -62,3 +62,16 @@ html.rt-mode-desk .wl-exit,html.rt-mode-desk #show-start{display:none}
 /* التقارير: زر التصدير، ولوحة المقر لا تُطبع */
 .wl-print{align-self:flex-start;padding:10px 22px;font-size:15px}
 @media print{#wall,.rt-gate,.wl-print{display:none!important}.rt .rt-print-first{break-before:auto!important;page-break-before:auto!important}}
+/* قسم المبادرات */
+.rt .rt-init{gap:10px;border-top:3px solid var(--c,var(--gd))}
+.rt .rt-init-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.rt .rt-init-top small{color:var(--muted);font-size:12px}
+.rt .rt-init .rt-big{font-size:clamp(34px,3vw,48px);line-height:1.1}
+.rt .rt-init-inds summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--brown)}
+.rt .rt-init-inds ul{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.rt .rt-init-inds li{display:flex;justify-content:space-between;gap:12px;font-size:13px;line-height:1.6;border-top:1px dashed var(--line);padding-top:6px}
+.rt .rt-init-inds li b{color:var(--brown);white-space:nowrap}
+@media print{.rt .rt-init-inds{display:block}.rt .rt-init-inds summary{display:none}}
+.rt .rt-inits{align-items:start}
+@media (min-width:1024px){.rt .rt-inits{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:641px) and (max-width:1023px){.rt .rt-inits{grid-template-columns:repeat(2,minmax(0,1fr))}}
