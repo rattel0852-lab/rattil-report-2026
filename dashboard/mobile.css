@@ -1,0 +1,21 @@
+/* الجوال: الجداول الطويلة تتحول إلى بطاقات بدل التمرير الأفقي */
+@media (max-width:640px){
+  #acts-card,#recs-table{overflow:visible;border:0;background:none;box-shadow:none;min-height:0}
+  #acts-card .rt-tbl,#recs-table .rt-tbl{min-width:0;display:block}
+  #acts-card thead,#recs-table thead{display:none}
+  #acts-card tbody,#recs-table tbody{display:flex;flex-direction:column;gap:10px}
+  #acts-card tr,#recs-table tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:var(--shadow)}
+  #acts-card td,#recs-table td{display:block;padding:0;border:0;white-space:normal}
+  #acts-card tbody tr:hover td,#recs-table tbody tr:hover td{background:none}
+  #acts-card td:nth-child(1){grid-column:1/-1;font-size:15px}
+  #acts-card td:nth-child(2),#acts-card td:nth-child(3){font-size:12px;color:var(--muted)}
+  #acts-card td:nth-child(4)::before{content:"المستهدف: ";font-weight:400;color:var(--muted)}
+  #acts-card td:nth-child(5)::before{content:"المحقق: ";font-weight:400;color:var(--muted)}
+  #acts-card td:nth-child(6){grid-column:1/-1}
+  #acts-card td:nth-child(7){grid-column:1/-1}
+  #acts-card td.rt-empty{grid-column:1/-1}
+  #recs-table td:nth-child(1){grid-column:1/-1}
+  #recs-table td:nth-child(2){grid-column:1/-1;font-weight:700;font-size:14px}
+  #recs-table td:nth-child(3){grid-column:1/-1;font-size:12px;color:var(--gold);font-weight:700}
+  #recs-table td:nth-child(4){grid-column:1/-1;font-size:13px;color:var(--muted);line-height:1.8}
+}
