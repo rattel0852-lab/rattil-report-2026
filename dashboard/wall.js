@@ -14,6 +14,7 @@
       <div class="wl-clock"><b id="wl-time">—</b><span id="wl-date">—</span></div>
       <span class="rt-fresh" data-draw="fresh">—</span>
       <button type="button" class="rt-btn wl-exit" id="wall-exit">خروج</button>
+      <a class="rt-btn rt-start wl-next" href="#overview">تفاصيل الخطة</a>
     </div>
   </header>
   <div class="wl-grid">
@@ -94,6 +95,11 @@
   setInterval(tick, 20000);
 
   /* حركة العدّاد: الأرقام تنطلق من 0 إلى القيمة المحققة، والأشرطة والأعمدة تمتلئ من الصفر */
+  /* إبطاء رسم الحلقات ليتوافق مع سرعة العدّاد */
+  try {
+    const dur0 = d3.transition.prototype.duration;
+    d3.transition.prototype.duration = function (v) { return arguments.length ? dur0.call(this, v === 1400 ? 2600 : v) : dur0.call(this); };
+  } catch (e) {}
   const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   const ease = (t) => 1 - Math.pow(1 - t, 3);
   const countUp = (el, delay) => {
@@ -104,7 +110,7 @@
     if (!Number.isFinite(target)) return;
     const dec = m[2] ? m[2].length : 0, suf = m[3];
     const fmt = (v) => v.toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec }) + suf;
-    const dur = 1600;
+    const dur = 2600;
     el.textContent = fmt(0);
     const t0 = performance.now() + delay;
     const step = (now) => {
@@ -120,16 +126,16 @@
     el.style.transition = "none";
     el.style[prop] = "0%";
     void el.offsetWidth;
-    el.style.transition = `${prop} 1.6s cubic-bezier(.22,1,.36,1) ${delay}ms`;
+    el.style.transition = `${prop} 2.6s cubic-bezier(.22,1,.36,1) ${delay}ms`;
     el.style[prop] = end;
   };
   const animate = () => {
     if (calm()) return;
     const wall = document.getElementById("wall");
     if (!wall) return;
-    wall.querySelectorAll(".rt-ring-val, .wl-tv, .rt-oc .n").forEach((el, i) => countUp(el, i * 70));
-    wall.querySelectorAll(".rt-bar > i").forEach((el, i) => fill(el, "width", i * 70));
-    wall.querySelectorAll(".rt-ocol > i").forEach((el, i) => fill(el, "height", 200 + i * 90));
+    wall.querySelectorAll(".rt-ring-val, .wl-tv, .rt-oc .n").forEach((el, i) => countUp(el, i * 110));
+    wall.querySelectorAll(".rt-bar > i").forEach((el, i) => fill(el, "width", i * 110));
+    wall.querySelectorAll(".rt-ocol > i").forEach((el, i) => fill(el, "height", 250 + i * 130));
   };
   /* إعادة العرض كاملاً: الحلقات تُرسم من جديد ثم تبدأ العدّادات */
   const replay = () => {
@@ -142,14 +148,16 @@
   };
   let first = true;
   dash.onData(() => {
+    if (window.RATTIL_MODE !== "screen") return;
     if (!first || dash.data("overall").status !== "ok") return;
     first = false;
     setTimeout(animate, 0);
   });
   document.addEventListener("click", (e) => { if (e.target.closest("#show-start")) setTimeout(replay, 60); });
-  /* رابط الكمبيوتر: نفس العدّاد لأقسام الركائز والإدارات والمسؤولين عند ظهور كل قسم على الشاشة */
+  /* رابط الكمبيوتر: لوحة المقر في أعلى الصفحة، ونفس العدّاد لها ولأقسام الركائز والإدارات والمسؤولين عند ظهور كل قسم على الشاشة */
   if (window.RATTIL_MODE !== "screen" && "IntersectionObserver" in window) {
     const SECTIONS = [
+      ["#wall", ".wl-tv", null, null, true],
       ["#pillars-sec", ".rt-big", ".rt-bar > i", null],
       ["#depts-sec", ".rt-big", ".rt-stack > i", null],
       ["#owners-sec", ".rt-oc .n", null, ".rt-ocol > i"],
@@ -157,9 +165,10 @@
     const ready = (sec, q) => [...sec.querySelectorAll(q)].some((el) => /\d/.test(el.textContent || ""));
     const run = (sec, cfg) => {
       if (calm() || !ready(sec, cfg[1])) return false;
-      sec.querySelectorAll(cfg[1]).forEach((el, i) => countUp(el, i * 90));
-      if (cfg[2]) sec.querySelectorAll(cfg[2]).forEach((el, i) => fill(el, "width", i * 40));
-      if (cfg[3]) sec.querySelectorAll(cfg[3]).forEach((el, i) => fill(el, "height", 150 + i * 90));
+      if (cfg[4]) { replay(); return true; }
+      sec.querySelectorAll(cfg[1]).forEach((el, i) => countUp(el, i * 130));
+      if (cfg[2]) sec.querySelectorAll(cfg[2]).forEach((el, i) => fill(el, "width", i * 80));
+      if (cfg[3]) sec.querySelectorAll(cfg[3]).forEach((el, i) => fill(el, "height", 200 + i * 130));
       return true;
     };
     const state = new Map();

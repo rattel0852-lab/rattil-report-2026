@@ -21,36 +21,41 @@
 .wl-pil{grid-area:pil}.wl-dep{grid-area:dep}.wl-own{grid-area:own}
 .wl-rings .rt-ring{background:none;border:0;padding:4px;gap:2px}
 .wl-main{flex:1;min-height:0}
-.rt.rt-show .wl-rings .rt-ring.xl .rt-ringbox{width:min(100%,34vh);height:auto}
-.rt.rt-show .wl-rings .rt-ring.xl .rt-ring-val{font-size:clamp(34px,5.6vh,64px)}
+.rt .wl-rings .rt-ring.xl .rt-ringbox{width:min(100%,34vh);height:auto}
+.rt .wl-rings .rt-ring.xl .rt-ring-val{font-size:clamp(34px,5.6vh,64px)}
 .wl-rings .rt-ring.xl .rt-ring-lbl{font-size:clamp(18px,2.4vh,26px)}
 .wl-two{display:grid;grid-template-columns:1fr 1fr;gap:12px;border-top:1px solid var(--line2);padding-top:clamp(8px,1.4vh,16px)}
-.rt.rt-show .wl-two .rt-ringbox{width:min(100%,17vh);height:auto}
-.rt.rt-show .wl-two .rt-ring-val{font-size:clamp(20px,3vh,34px)}
+.rt .wl-two .rt-ringbox{width:min(100%,17vh);height:auto}
+.rt .wl-two .rt-ring-val{font-size:clamp(20px,3vh,34px)}
 .wl-two .rt-ring-lbl{font-size:clamp(14px,1.9vh,20px)}
 .wl-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1vw,18px)}
 .wl-tile{display:flex;flex-direction:column;gap:clamp(4px,.8vh,10px);padding:clamp(10px,1.4vh,18px) clamp(12px,1vw,18px);border-radius:16px;background:var(--ivory);border:1px solid var(--line2);border-top:4px solid var(--c);min-width:0}
 .wl-tn{font-size:clamp(14px,1.9vh,20px);font-weight:700;color:var(--brown);line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wl-tv{font-size:clamp(30px,5vh,56px);font-weight:900;color:var(--c);line-height:1.05}
 .wl-tm{font-size:clamp(12px,1.5vh,15px);color:var(--muted)}
-.rt.rt-show .wl-own .rt-own{flex:1;min-height:0;height:auto;padding:0;gap:clamp(8px,1vw,20px);overflow:hidden}
+.rt .wl-own .rt-own{flex:1;min-height:0;height:auto;padding:0;gap:clamp(8px,1vw,20px);overflow:hidden}
 .wl-own .rt-oc{min-height:0;gap:6px}
 .wl-own .rt-oc .n{font-size:clamp(16px,2.2vh,26px)}
 .wl-own .rt-ocol{flex:1;min-height:30px;width:clamp(26px,2.4vw,46px)}
 .wl-own .rt-oc .nm{font-size:clamp(12px,1.6vh,16px);line-height:1.45;height:4.4em;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-start}
 @media (prefers-reduced-motion:no-preference){.rt.rt-show .rt-wall{animation:rtFade .7s ease-out both}}
 /* رابط المقر: لا خروج من العرض */
-html.rt-mode-screen .wl-exit{display:none}
+html.rt-mode-screen .wl-exit,html.rt-mode-screen .wl-next{display:none}
+/* رابط الكمبيوتر: لوحة المقر هي الواجهة الأولى، وتحتها بقية الأقسام */
+html.rt-mode-desk .rt:not(.rt-show) #wall{display:flex;height:calc(100vh - 2*clamp(16px,2.6vw,40px) - 2*clamp(8px,1.6vw,24px));min-height:940px}
+html.rt-mode-desk .wl-exit,html.rt-mode-desk #show-start{display:none}
+.wl-next{text-decoration:none;white-space:nowrap}
 /* رابط المقر على شاشة صغيرة: الأقسام تحت بعضها مع تمرير */
 @media (max-width:1023px){
   .rt-wall{height:auto;flex:none}
+  html.rt-mode-desk .rt:not(.rt-show) #wall{height:auto;min-height:0}
   .wl-grid{flex:none}
   .wl-card{flex:none}
   .wl-head{flex-wrap:wrap}
   .wl-grid{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-template-areas:"rings" "pil" "dep" "own"}
   .wl-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
   .wl-tn{white-space:normal}
-  .rt.rt-show .wl-rings .rt-ring.xl .rt-ringbox{width:min(100%,260px)}
-  .rt.rt-show .wl-two .rt-ringbox{width:min(100%,140px)}
-  .rt.rt-show .wl-own .rt-own{min-height:320px;overflow-x:auto}
+  .rt .wl-rings .rt-ring.xl .rt-ringbox{width:min(100%,260px)}
+  .rt .wl-two .rt-ringbox{width:min(100%,140px)}
+  .rt .wl-own .rt-own{min-height:320px;overflow-x:auto}
 }
