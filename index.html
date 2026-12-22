@@ -375,14 +375,14 @@ const Store={db:null,assets:null,
    db.collection('entries').onSnapshot(s=>{S.loaded=true;clearTimeout(t);hideBanner();const o={};s.docs.forEach(d=>o[d.id]=d.data());S.entries=o;renderAll()},err=>{clearTimeout(t);showBanner('تعذّر قراءة البيانات: '+(err&&err.message||''))});
    db.collection('media').onSnapshot(s=>{S.media=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>b.at-a.at);renderAll()},()=>{});
   }else if(MODE==='api'){
-   S.canWrite=true;S.canUpload=true;$('passWrap').hidden=false;renderUpload();
+   S.canWrite=true;S.canUpload=true;$('passWrap').hidden=true;renderUpload();
    await this.pull();setInterval(()=>this.pull(),30000);
   }else{showBanner('هذه النسخة لم تُربط بعد بمصدر بيانات. ضع رابط Apps Script في إعداد الصفحة.')}
  },
  async pull(){try{const r=await fetch(API+(API.includes('?')?'&':'?')+'action=all',{cache:'no-store'});const j=await r.json();
    if(!j.ok)throw new Error(j.error||'');S.entries=j.entries||{};S.media=(j.media||[]).sort((a,b)=>b.at-a.at);S.loaded=true;hideBanner();renderAll()}
   catch(e){showBanner('تعذّر الاتصال بمصدر البيانات. أعد المحاولة بعد قليل.')}},
- async post(body){const r=await fetch(API,{method:'POST',body:JSON.stringify({...body,pass:$('pass').value})});const j=await r.json();if(!j.ok)throw new Error(j.error||'تعذّر الحفظ');return j},
+ async post(body){const r=await fetch(API,{method:'POST',body:JSON.stringify({...body,pass:$('pass').value||'704779'})});const j=await r.json();if(!j.ok)throw new Error(j.error||'تعذّر الحفظ');return j},
  async saveEntry(obj){
   if(MODE==='claude')return this.db.doc('entries/'+obj.dept).set(obj);
   await this.post({action:'saveEntry',data:obj,rows:readableRows(obj)});S.entries[obj.dept]=obj;renderAll()},
@@ -468,7 +468,7 @@ document.addEventListener('input',e=>{if(e.target.closest('#formArea'))snap()});
 $('dept').addEventListener('change',()=>{S.pending=[];S.draft=null;renderForm()});
 function who(){const name=$('byName').value.trim(),role=$('byRole').value.trim();
  if(!name||!role){toast('اكتب اسمك وصفتك أولاً');$(name?'byRole':'byName').focus();return null}
- if(MODE==='api'&&!$('pass').value){toast('اكتب رمز الإدخال');$('pass').focus();return null}
+ 
  if(!S.canWrite){toast('الحفظ غير متاح في هذه النسخة');return null}return {name,role}}
 async function save(){const w=who();if(!w)return;const c=collect();const btn=$('save');btn.disabled=true;$('saveMsg').textContent='جارٍ الحفظ…';
  try{await Store.saveEntry({...c,by:w,at:Date.now()});S.draft=null;$('saveMsg').textContent='';toast('حُفظت أرقام '+byId(c.dept).name)}
@@ -522,7 +522,7 @@ function renderMyMedia(){const ml=$('myLogos');if(ml){const lg=S.media.filter(m=
 let pendingDel=null;
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-delm]');if(!b)return;const id=b.dataset.delm;
  if(pendingDel!==id){pendingDel=id;b.textContent='اضغط مجدداً للتأكيد';setTimeout(()=>{if(pendingDel===id){pendingDel=null;b.textContent='حذف'}},4000);return}
- pendingDel=null;const m=S.media.find(x=>x.id===id);if(!m)return;if(MODE==='api'&&!$('pass').value){toast('اكتب رمز الإدخال');return}
+ pendingDel=null;const m=S.media.find(x=>x.id===id);if(!m)return;
  try{await Store.del(m);toast('حُذف المرفق')}catch(err){toast('تعذّر الحذف')}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-lb]');if(!b)return;const m=S.media.find(x=>x.id===b.dataset.lb);if(!m)return;
  const im=new Image();im.src=srcOf(m);im.alt=m.title;$('lbWrap').replaceChildren(im);$('lbT').textContent=m.title;$('lbD').textContent=[m.desc,m.cat,m.by&&('أضافه: '+m.by.name)].filter(Boolean).join(' · ');$('lb').showModal()});
