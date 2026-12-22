@@ -59,3 +59,6 @@ html.rt-mode-desk .wl-exit,html.rt-mode-desk #show-start{display:none}
   .rt .wl-two .rt-ringbox{width:min(100%,140px)}
   .rt .wl-own .rt-own{min-height:320px;overflow-x:auto}
 }
+/* التقارير: زر التصدير، ولوحة المقر لا تُطبع */
+.wl-print{align-self:flex-start;padding:10px 22px;font-size:15px}
+@media print{#wall,.rt-gate,.wl-print{display:none!important}}

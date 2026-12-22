@@ -6,7 +6,5 @@
 /* ثمانية أولاً إن كان مثبتاً على الجهاز، وإلا خطوط بديلة مجانية حتى لا تسقط الصفحة إلى خط المتصفح الافتراضي */
 .rt{--f-ui:"thmanyah sans","Thmanyah Sans","IBM Plex Sans Arabic",system-ui,sans-serif;--f-disp:"thmanyah serif display","Thmanyah Serif Display","Amiri","IBM Plex Sans Arabic",serif;font-family:var(--f-ui)}
 .dash-select{font-family:"thmanyah sans","Thmanyah Sans","IBM Plex Sans Arabic",system-ui,sans-serif}
-/* الصفحة العامة: تصدير PDF من قائمة «مشاركة» متاح في Claude فقط */
-#reports{display:none!important}
 /* الجوال: زر شاشة المقر لا معنى له على الشاشات الصغيرة */
 @media (max-width:1023px){#show-start{display:none}}

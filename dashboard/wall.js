@@ -198,6 +198,24 @@
       state.forEach((st, sec) => { if (st.visible && !st.shown) st.shown = run(sec, st.cfg); });
     }, 0));
   }
+  /* رابط الكمبيوتر: تصدير التقارير PDF من نافذة الطباعة في المتصفح */
+  if (window.RATTIL_MODE !== "screen") {
+    const rep = document.getElementById("reports");
+    const card = rep && rep.querySelector(".rt-repcard");
+    if (card) {
+      const steps = card.querySelector(".rt-steps");
+      if (steps) steps.innerHTML = `
+        <li>اختر نوع التقرير، وللتقرير الشهري اختر الشهر من «قياس حتى شهر» في قسم المؤشرات الرئيسية.</li>
+        <li>اضغط «تصدير PDF»، ثم اختر في نافذة الطباعة «حفظ بتنسيق PDF».</li>
+        <li>يُطبع التقرير المختار وحده بترويسة الجمعية وتاريخ الإصدار.</li>`;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "rt-btn rt-start wl-print";
+      btn.textContent = "تصدير PDF";
+      btn.addEventListener("click", () => window.print());
+      card.appendChild(btn);
+    }
+  }
   /* شاشة المقر: تُعاد الحركة كل 10 دقائق حتى تبقى الشاشة حيّة */
   if (window.RATTIL_MODE === "screen") setInterval(replay, 10 * 60 * 1000);
 })();
