@@ -92,4 +92,61 @@
   };
   tick();
   setInterval(tick, 20000);
+
+  /* حركة العدّاد: الأرقام تنطلق من 0 إلى القيمة المحققة، والأشرطة والأعمدة تمتلئ من الصفر */
+  const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const ease = (t) => 1 - Math.pow(1 - t, 3);
+  const countUp = (el, delay) => {
+    const txt = (el.textContent || "").trim();
+    const m = txt.match(/^(-?[\d,]+(?:\.(\d+))?)(%?)$/);
+    if (!m) return;
+    const target = Number(m[1].replace(/,/g, ""));
+    if (!Number.isFinite(target)) return;
+    const dec = m[2] ? m[2].length : 0, suf = m[3];
+    const fmt = (v) => v.toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec }) + suf;
+    const dur = 1600;
+    el.textContent = fmt(0);
+    const t0 = performance.now() + delay;
+    const step = (now) => {
+      const p = Math.min(1, Math.max(0, (now - t0) / dur));
+      el.textContent = fmt(target * ease(p));
+      if (p < 1) requestAnimationFrame(step); else el.textContent = txt;
+    };
+    requestAnimationFrame(step);
+  };
+  const fill = (el, prop, delay) => {
+    const end = el.style[prop];
+    if (!end) return;
+    el.style.transition = "none";
+    el.style[prop] = "0%";
+    void el.offsetWidth;
+    el.style.transition = `${prop} 1.6s cubic-bezier(.22,1,.36,1) ${delay}ms`;
+    el.style[prop] = end;
+  };
+  const animate = () => {
+    if (calm()) return;
+    const wall = document.getElementById("wall");
+    if (!wall) return;
+    wall.querySelectorAll(".rt-ring-val, .wl-tv, .rt-oc .n").forEach((el, i) => countUp(el, i * 70));
+    wall.querySelectorAll(".rt-bar > i").forEach((el, i) => fill(el, "width", i * 70));
+    wall.querySelectorAll(".rt-ocol > i").forEach((el, i) => fill(el, "height", 200 + i * 90));
+  };
+  /* إعادة العرض كاملاً: الحلقات تُرسم من جديد ثم تبدأ العدّادات */
+  const replay = () => {
+    if (calm()) return;
+    const ok = dash.data("overall").status === "ok";
+    if (!ok) return;
+    document.querySelectorAll("#wall .rt-ringbox").forEach((b) => { delete b.dataset.played; });
+    dash.setParams({});
+    setTimeout(animate, 0);
+  };
+  let first = true;
+  dash.onData(() => {
+    if (!first || dash.data("overall").status !== "ok") return;
+    first = false;
+    setTimeout(animate, 0);
+  });
+  document.addEventListener("click", (e) => { if (e.target.closest("#show-start")) setTimeout(replay, 60); });
+  /* شاشة المقر: تُعاد الحركة كل 10 دقائق حتى تبقى الشاشة حيّة */
+  if (window.RATTIL_MODE === "screen") setInterval(replay, 10 * 60 * 1000);
 })();
