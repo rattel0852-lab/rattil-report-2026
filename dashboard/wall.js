@@ -94,11 +94,11 @@
   tick();
   setInterval(tick, 20000);
 
-  /* حركة العدّاد: الأرقام تنطلق من 0 إلى القيمة المحققة، والأشرطة والأعمدة تمتلئ من الصفر */
-  /* إبطاء رسم الحلقات ليتوافق مع سرعة العدّاد */
+  /* حركة العدّاد: كل الأرقام تنطلق معاً من 0 إلى القيمة المحققة في 2.2 ثانية، والأشرطة والأعمدة تمتلئ معها */
+  /* رسم الحلقات بنفس مدة العدّاد (2.2 ثانية) حتى تكتمل كل الأرقام والرسوم معاً */
   try {
     const dur0 = d3.transition.prototype.duration;
-    d3.transition.prototype.duration = function (v) { return arguments.length ? dur0.call(this, v === 1400 ? 2600 : v) : dur0.call(this); };
+    d3.transition.prototype.duration = function (v) { return arguments.length ? dur0.call(this, v === 1400 ? 2200 : v) : dur0.call(this); };
   } catch (e) {}
   const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   const ease = (t) => 1 - Math.pow(1 - t, 3);
@@ -110,7 +110,7 @@
     if (!Number.isFinite(target)) return;
     const dec = m[2] ? m[2].length : 0, suf = m[3];
     const fmt = (v) => v.toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec }) + suf;
-    const dur = 2600;
+    const dur = 2200;
     el.textContent = fmt(0);
     const t0 = performance.now() + delay;
     const step = (now) => {
@@ -126,16 +126,16 @@
     el.style.transition = "none";
     el.style[prop] = "0%";
     void el.offsetWidth;
-    el.style.transition = `${prop} 2.6s cubic-bezier(.22,1,.36,1) ${delay}ms`;
+    el.style.transition = `${prop} 2.2s cubic-bezier(.22,1,.36,1) ${delay}ms`;
     el.style[prop] = end;
   };
   const animate = () => {
     if (calm()) return;
     const wall = document.getElementById("wall");
     if (!wall) return;
-    wall.querySelectorAll(".rt-ring-val, .wl-tv, .rt-oc .n").forEach((el, i) => countUp(el, i * 110));
-    wall.querySelectorAll(".rt-bar > i").forEach((el, i) => fill(el, "width", i * 110));
-    wall.querySelectorAll(".rt-ocol > i").forEach((el, i) => fill(el, "height", 250 + i * 130));
+    wall.querySelectorAll(".rt-ring-val, .wl-tv, .rt-oc .n").forEach((el, i) => countUp(el, 0));
+    wall.querySelectorAll(".rt-bar > i").forEach((el, i) => fill(el, "width", 0));
+    wall.querySelectorAll(".rt-ocol > i").forEach((el, i) => fill(el, "height", 0));
   };
   /* إعادة العرض كاملاً: الحلقات تُرسم من جديد ثم تبدأ العدّادات */
   const replay = () => {
@@ -166,9 +166,9 @@
     const run = (sec, cfg) => {
       if (calm() || !ready(sec, cfg[1])) return false;
       if (cfg[4]) { replay(); return true; }
-      sec.querySelectorAll(cfg[1]).forEach((el, i) => countUp(el, i * 130));
-      if (cfg[2]) sec.querySelectorAll(cfg[2]).forEach((el, i) => fill(el, "width", i * 80));
-      if (cfg[3]) sec.querySelectorAll(cfg[3]).forEach((el, i) => fill(el, "height", 200 + i * 130));
+      sec.querySelectorAll(cfg[1]).forEach((el, i) => countUp(el, 0));
+      if (cfg[2]) sec.querySelectorAll(cfg[2]).forEach((el, i) => fill(el, "width", 0));
+      if (cfg[3]) sec.querySelectorAll(cfg[3]).forEach((el, i) => fill(el, "height", 0));
       return true;
     };
     const state = new Map();
