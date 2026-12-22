@@ -1,0 +1,8 @@
+@import url("https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans-arabic@5/400.css");
+@import url("https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans-arabic@5/500.css");
+@import url("https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans-arabic@5/700.css");
+@import url("https://cdn.jsdelivr.net/npm/@fontsource/amiri@5/400.css");
+@import url("https://cdn.jsdelivr.net/npm/@fontsource/amiri@5/700.css");
+/* ثمانية أولاً إن كان مثبتاً على الجهاز، وإلا خطوط بديلة مجانية حتى لا تسقط الصفحة إلى خط المتصفح الافتراضي */
+.rt{--f-ui:"thmanyah sans","Thmanyah Sans","IBM Plex Sans Arabic",system-ui,sans-serif;--f-disp:"thmanyah serif display","Thmanyah Serif Display","Amiri","IBM Plex Sans Arabic",serif;font-family:var(--f-ui)}
+.dash-select{font-family:"thmanyah sans","Thmanyah Sans","IBM Plex Sans Arabic",system-ui,sans-serif}
