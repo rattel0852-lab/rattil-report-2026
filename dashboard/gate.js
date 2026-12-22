@@ -30,7 +30,7 @@ html:not(.rt-locked) .rt-gate{display:none}
     g.className = "rt-gate";
     g.innerHTML = `<form autocomplete="off">
       <img src="logo.svg" alt="شعار جمعية رتّل">
-      <h1>لوحة أداء الخطة 2027</h1>
+      <h1>لوحة أداء الخطة ${window.RATTIL_YEAR || 2027}</h1>
       <p>أدخل كلمة المرور لعرض اللوحة</p>
       <input type="password" inputmode="numeric" aria-label="كلمة المرور" required>
       <span class="err" role="alert"></span>

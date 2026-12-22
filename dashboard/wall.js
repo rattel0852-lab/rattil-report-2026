@@ -43,6 +43,19 @@
 
   document.querySelectorAll(".rt").forEach((rt) => rt.insertAdjacentHTML("afterbegin", HTML));
 
+  /* لوحة سنة أخرى (مثل ?year=2026): تُعدَّل السنة في النصوص الثابتة قبل وصول البيانات */
+  const YEAR = window.RATTIL_YEAR || 2027;
+  if (YEAR !== 2027) {
+    const y = String(YEAR);
+    const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walk.nextNode())) if (node.nodeValue.includes("2027")) node.nodeValue = node.nodeValue.replace(/2027/g, y);
+    document.querySelectorAll("[aria-label*='2027'],[title*='2027']").forEach((el) => {
+      ["aria-label", "title"].forEach((a) => { const v = el.getAttribute(a); if (v) el.setAttribute(a, v.replace(/2027/g, y)); });
+    });
+    document.title = document.title.replace(/2027/g, y);
+  }
+
   dash.draw("wall-tiles", (el) => {
     const src = el.getAttribute("data-src");
     const r = dash.data(src);
