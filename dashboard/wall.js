@@ -147,6 +147,48 @@
     setTimeout(animate, 0);
   });
   document.addEventListener("click", (e) => { if (e.target.closest("#show-start")) setTimeout(replay, 60); });
+  /* رابط الكمبيوتر: نفس العدّاد لأقسام الركائز والإدارات والمسؤولين عند ظهور كل قسم على الشاشة */
+  if (window.RATTIL_MODE !== "screen" && "IntersectionObserver" in window) {
+    const SECTIONS = [
+      ["#pillars-sec", ".rt-big", ".rt-bar > i", null],
+      ["#depts-sec", ".rt-big", ".rt-stack > i", null],
+      ["#owners-sec", ".rt-oc .n", null, ".rt-ocol > i"],
+    ];
+    const ready = (sec, q) => [...sec.querySelectorAll(q)].some((el) => /\d/.test(el.textContent || ""));
+    const run = (sec, cfg) => {
+      if (calm() || !ready(sec, cfg[1])) return false;
+      sec.querySelectorAll(cfg[1]).forEach((el, i) => countUp(el, i * 90));
+      if (cfg[2]) sec.querySelectorAll(cfg[2]).forEach((el, i) => fill(el, "width", i * 40));
+      if (cfg[3]) sec.querySelectorAll(cfg[3]).forEach((el, i) => fill(el, "height", 150 + i * 90));
+      return true;
+    };
+    const state = new Map();
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        const st = state.get(en.target);
+        if (!st) return;
+        if (en.isIntersecting) {
+          if (!st.shown) st.shown = run(en.target, st.cfg);
+          st.visible = true;
+        } else {
+          st.visible = false;
+          st.shown = false;
+        }
+      });
+    }, { threshold: 0.3 });
+    window.addEventListener("DOMContentLoaded", () => {
+      SECTIONS.forEach((cfg) => {
+        const sec = document.querySelector(cfg[0]);
+        if (!sec) return;
+        state.set(sec, { cfg, shown: false, visible: false });
+        io.observe(sec);
+      });
+    });
+    /* إذا ظهر القسم قبل وصول البيانات، يبدأ العدّاد حين تصل */
+    dash.onData(() => setTimeout(() => {
+      state.forEach((st, sec) => { if (st.visible && !st.shown) st.shown = run(sec, st.cfg); });
+    }, 0));
+  }
   /* شاشة المقر: تُعاد الحركة كل 10 دقائق حتى تبقى الشاشة حيّة */
   if (window.RATTIL_MODE === "screen") setInterval(replay, 10 * 60 * 1000);
 })();
