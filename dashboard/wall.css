@@ -39,3 +39,18 @@
 .wl-own .rt-ocol{flex:1;min-height:30px;width:clamp(26px,2.4vw,46px)}
 .wl-own .rt-oc .nm{font-size:clamp(12px,1.6vh,16px);line-height:1.45;height:4.4em;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-start}
 @media (prefers-reduced-motion:no-preference){.rt.rt-show .rt-wall{animation:rtFade .7s ease-out both}}
+/* رابط المقر: لا خروج من العرض */
+html.rt-mode-screen .wl-exit{display:none}
+/* رابط المقر على شاشة صغيرة: الأقسام تحت بعضها مع تمرير */
+@media (max-width:1023px){
+  .rt-wall{height:auto;flex:none}
+  .wl-grid{flex:none}
+  .wl-card{flex:none}
+  .wl-head{flex-wrap:wrap}
+  .wl-grid{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-template-areas:"rings" "pil" "dep" "own"}
+  .wl-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .wl-tn{white-space:normal}
+  .rt.rt-show .wl-rings .rt-ring.xl .rt-ringbox{width:min(100%,260px)}
+  .rt.rt-show .wl-two .rt-ringbox{width:min(100%,140px)}
+  .rt.rt-show .wl-own .rt-own{min-height:320px;overflow-x:auto}
+}
