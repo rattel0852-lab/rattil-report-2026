@@ -8,8 +8,12 @@
   <p class="rt-sub">نسبة إنجاز كل هدف استراتيجي في ${Y}، وهي متوسط إنجاز مؤشراته الاستراتيجية. الخط العمودي يمثل 100%.</p>
   <div class="rt-card rt-goals-card"><div class="rt-goals dash-skeleton" data-draw="goals" data-source="goals"></div></div>
 </section>`;
-  const after = document.getElementById("pillars-sec");
-  if (after) after.insertAdjacentHTML("afterend", SEC);
+  /* يُضاف القسم بعد تحميل الصفحة حتى يأتي مباشرة بعد الركائز وقبل المبادرات */
+  const mount = () => {
+    const after = document.getElementById("pillars-sec");
+    if (after && !document.getElementById("goals-sec")) after.insertAdjacentHTML("afterend", SEC);
+    counter();
+  };
 
   const SHORT = [
     ["بناء مشاريع قرآنية", "بناء مشاريع قرآنية نوعية"],
@@ -99,6 +103,7 @@
   });
 
   /* العدّاد من 0 عند ظهور القسم */
+  function counter() {
   const sec = document.getElementById("goals-sec");
   if (sec && "IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
     let shown = false;
@@ -122,4 +127,6 @@
     new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting && !shown) shown = run(); }), { threshold: 0.3 }).observe(sec);
     dash.onData(() => { if (shown) return; const b = sec.getBoundingClientRect(); if (b.top < innerHeight && b.bottom > 0) setTimeout(() => { if (!shown) shown = run(); }, 60); });
   }
+  }
+  if (document.readyState === "complete") mount(); else window.addEventListener("DOMContentLoaded", mount);
 })();

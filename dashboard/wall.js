@@ -34,6 +34,10 @@
       <h2 class="wl-h">إنجاز الإدارات</h2>
       <div class="wl-tiles dash-skeleton" data-draw="wall-tiles" data-src="depts"></div>
     </div>
+    <div class="wl-card wl-goals">
+      <h2 class="wl-h">إنجاز الأهداف الاستراتيجية</h2>
+      <div class="rt-goals wl-goalbox dash-skeleton" data-draw="goals" data-source="goals"></div>
+    </div>
     <div class="wl-card wl-own">
       <h2 class="wl-h">أداء المسؤولين</h2>
       <div class="rt-own dash-skeleton" data-draw="owners" data-source="ownerStats"></div>
@@ -149,8 +153,8 @@
     if (calm()) return;
     const wall = document.getElementById("wall");
     if (!wall) return;
-    wall.querySelectorAll(".rt-ring-val, .wl-tv, .rt-oc .n").forEach((el, i) => countUp(el, 0));
-    wall.querySelectorAll(".rt-bar > i").forEach((el, i) => fill(el, "width", 0));
+    wall.querySelectorAll(".rt-ring-val, .wl-tv, .rt-oc .n, .rt-goal-v").forEach((el, i) => countUp(el, 0));
+    wall.querySelectorAll(".rt-bar > i, .rt-goal-track > i").forEach((el, i) => fill(el, "width", 0));
     wall.querySelectorAll(".rt-ocol > i").forEach((el, i) => fill(el, "height", 0));
   };
   /* إعادة العرض كاملاً: الحلقات تُرسم من جديد ثم تبدأ العدّادات */
