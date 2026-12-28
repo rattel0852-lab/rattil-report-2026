@@ -46,7 +46,7 @@ html.rt-mode-desk .rt:not(.rt-show) #wall{display:flex;height:calc(100vh - 2*cla
 html.rt-mode-desk .wl-exit,html.rt-mode-desk #show-start{display:none}
 .wl-next{text-decoration:none;white-space:nowrap}
 /* رابط المقر على شاشة صغيرة: الأقسام تحت بعضها مع تمرير */
-@media (max-width:1023px){
+@media (max-width:1279px){
   .rt-wall{height:auto;flex:none}
   html.rt-mode-desk .rt:not(.rt-show) #wall{height:auto;min-height:0}
   .wl-grid{flex:none}
@@ -133,10 +133,20 @@ html.rt-mode-desk .wl-exit,html.rt-mode-desk #show-start{display:none}
 .wl-own .rt-oc .n{font-size:clamp(14px,1.9vh,22px)}
 .wl-own .rt-oc .nm{font-size:clamp(11px,1.4vh,15px)}
 .wl-own .rt-ocol{width:clamp(22px,1.9vw,40px)}
-@media (max-width:1023px){.rt .wl-mapbox{grid-template-columns:repeat(2,minmax(0,1fr))!important}.rt .wl-gbox{width:84px}}
+@media (max-width:1279px){.rt .wl-mapbox{grid-template-columns:repeat(2,minmax(0,1fr))!important}.rt .wl-gbox{width:84px}}
 .rt .wl-phead{grid-template-columns:minmax(0,1fr)}
 .rt .wl-pn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rt .wl-pv{font-size:clamp(26px,4vh,46px)}
 .rt .wl-grow{align-items:flex-start;padding-top:clamp(10px,1.8vh,24px)}
 .rt .wl-dep .wl-tile{gap:clamp(2px,.6vh,8px);overflow:hidden}
-@media (max-height:860px) and (min-width:1024px){.rt .wl-dep .wl-tm,.rt .wl-own .rt-oc small{display:none}.rt .wl-dep .wl-tv{font-size:clamp(22px,3.6vh,40px)}.rt .wl-pcol .wl-tm{font-size:11px}}
+@media (max-height:860px) and (min-width:1280px){.rt .wl-dep .wl-tm,.rt .wl-own .rt-oc small{display:none}.rt .wl-dep .wl-tv{font-size:clamp(22px,3.6vh,40px)}.rt .wl-pcol .wl-tm{font-size:11px}}
+/* أحجام تتبع المساحة الفعلية حتى لا يخرج رقم من حلقته أو عموده في الشاشات الضيقة */
+.rt .wl-gbox{container-type:inline-size}
+.rt .wl-gv{font-size:clamp(11px,17.5cqw,24px)}
+.wl-own .rt-oc .n{font-size:clamp(11px,min(1.9vh,1.05vw),22px)}
+.rt .wl-pv{font-size:clamp(22px,min(4vh,2.4vw),46px)}
+.rt .wl-gn{font-size:clamp(10px,min(1.45vh,.85vw),15px)}
+.rt .wl-pcol .wl-tm{font-size:clamp(10px,min(1.35vh,.75vw),14px)}
+.rt .wl-rings .rt-ringbox{container-type:inline-size}
+.rt .wl-rings .rt-ring-val{font-size:min(var(--rv,64px),21cqw)!important}
+@media (max-width:1279px){.rt .wl-gbox{width:96px}.rt .wl-pn{white-space:normal}.rt .wl-own .rt-oc{min-width:76px}}
