@@ -26,17 +26,13 @@
         <div class="rt-ring"><div class="rt-ringbox dash-skeleton" data-draw="ring" data-col="التشغيلي" data-source="overall"></div><span class="rt-ring-lbl">التشغيلي</span></div>
       </div>
     </div>
-    <div class="wl-card wl-pil">
-      <h2 class="wl-h">إنجاز الركائز الاستراتيجية</h2>
-      <div class="wl-tiles dash-skeleton" data-draw="wall-tiles" data-src="pillars"></div>
+    <div class="wl-card wl-map">
+      <h2 class="wl-h">الخريطة الاستراتيجية<small class="wl-hs">كل ركيزة وأهدافها الاستراتيجية</small></h2>
+      <div class="wl-mapbox dash-skeleton" data-draw="wall-map" data-source="pillars goals"></div>
     </div>
     <div class="wl-card wl-dep">
       <h2 class="wl-h">إنجاز الإدارات</h2>
       <div class="wl-tiles dash-skeleton" data-draw="wall-tiles" data-src="depts"></div>
-    </div>
-    <div class="wl-card wl-goals">
-      <h2 class="wl-h">إنجاز الأهداف الاستراتيجية</h2>
-      <div class="rt-goals wl-goalbox dash-skeleton" data-draw="goals" data-source="goals"></div>
     </div>
     <div class="wl-card wl-own">
       <h2 class="wl-h">أداء المسؤولين</h2>
@@ -99,6 +95,82 @@
     }));
   });
 
+  /* الخريطة الاستراتيجية: عمود لكل ركيزة بعرض يتناسب مع عدد أهدافها، وتحت نسبة الركيزة حلقة لكل هدف */
+  const PCOL = { "تعليم قرآني مميز": "#A47A36", "حضور مجتمعي واسع": "#22324A", "الاستدامة المالية": "#B5653A", "الممكنات": "#2E7D57" };
+  const SHORTG = [["بناء مشاريع قرآنية", "بناء مشاريع قرآنية نوعية"], ["رفع جودة نواتج", "رفع جودة نواتج التعلم"], ["توسيع قاعدة المستفيدين", "توسيع قاعدة المستفيدين"], ["تعزيز الشراكات", "تعزيز الشراكات المجتمعية"], ["تنويع مصادر الإيراد", "تنويع مصادر الإيراد"], ["تطوير مبادرات تحقق كفاءة", "زيادة الإيرادات الذاتية"], ["تعزيز قدرات الكوادر الإدارية", "تأهيل الكوادر الإدارية"], ["تطوير الأنظمة التقنية", "الأنظمة التقنية والحوكمة"], ["بناء وتطوير قدرات الكوادر التعليمية", "تأهيل الكوادر التعليمية"]];
+  const gshort = (g) => { const h = SHORTG.find(([k]) => g.startsWith(k)); return h ? h[1] : g.split(/\s+/).slice(0, 4).join(" "); };
+  const NS = "http://www.w3.org/2000/svg";
+  const ring = (pct, c) => {
+    const R = 42, L = 2 * Math.PI * R, f = Math.max(0, Math.min(1, pct || 0));
+    const svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("viewBox", "0 0 100 100");
+    svg.classList.add("wl-gsvg");
+    const bg = document.createElementNS(NS, "circle");
+    bg.setAttribute("cx", 50); bg.setAttribute("cy", 50); bg.setAttribute("r", R); bg.setAttribute("class", "wl-gbg");
+    const arc = document.createElementNS(NS, "circle");
+    arc.setAttribute("cx", 50); arc.setAttribute("cy", 50); arc.setAttribute("r", R); arc.setAttribute("class", "wl-garc");
+    arc.style.stroke = c;
+    arc.style.strokeDasharray = L;
+    arc.style.strokeDashoffset = L * (1 - f);
+    arc.dataset.len = L;
+    svg.append(bg, arc);
+    return svg;
+  };
+  dash.draw("wall-map", (el) => {
+    const P = dash.data("pillars"), G = dash.data("goals");
+    const st = P.status !== "ok" ? P.status : G.status;
+    RT.unskel(el, st);
+    if (st === "error") return RT.failed(el);
+    if (st !== "ok") { el.textContent = "—"; return; }
+    const cols = P.data.map((p) => ({ p, goals: G.data.filter((g) => g["الركيزة"] === p["الركيزة"]) }));
+    el.style.gridTemplateColumns = cols.map((c) => `minmax(0,${Math.max(1, c.goals.length)}fr)`).join(" ");
+    el.replaceChildren(...cols.map(({ p, goals }) => {
+      const c = PCOL[p["الركيزة"]] || "#A0743F";
+      const col = document.createElement("div");
+      col.className = "wl-pcol";
+      col.style.setProperty("--c", c);
+      const head = document.createElement("div");
+      head.className = "wl-phead";
+      const nm = document.createElement("span");
+      nm.className = "wl-pn";
+      nm.textContent = p["الركيزة"];
+      const v = document.createElement("b");
+      v.className = "wl-tv wl-pv";
+      v.textContent = RT.pct(p["نسبة_الإنجاز"]);
+      const bar = document.createElement("div");
+      bar.className = "rt-bar";
+      const i = document.createElement("i");
+      i.style.width = Math.min(100, 100 * (p["نسبة_الإنجاز"] || 0)) + "%";
+      i.style.background = c;
+      bar.appendChild(i);
+      const m = document.createElement("small");
+      m.className = "wl-tm";
+      m.textContent = `${p["المؤشرات_المكتملة"] ?? 0} مكتمل من ${p["عدد_المؤشرات"] ?? 0} مؤشرات · ${goals.length} أهداف`;
+      head.append(nm, v, bar, m);
+      const row = document.createElement("div");
+      row.className = "wl-grow";
+      goals.forEach((g) => {
+        const it = document.createElement("div");
+        it.className = "wl-gitem";
+        it.title = g["الهدف"];
+        const box = document.createElement("div");
+        box.className = "wl-gbox";
+        box.appendChild(ring(g["نسبة_الإنجاز"], c));
+        const gv = document.createElement("b");
+        gv.className = "wl-gv";
+        gv.textContent = g["نسبة_الإنجاز"] == null ? "—" : RT.pct(g["نسبة_الإنجاز"]);
+        box.appendChild(gv);
+        const gn = document.createElement("span");
+        gn.className = "wl-gn";
+        gn.textContent = gshort(g["الهدف"]);
+        it.append(box, gn);
+        row.appendChild(it);
+      });
+      col.append(head, row);
+      return col;
+    }));
+  });
+
   const tick = () => {
     const now = new Date();
     let time = "", date = "";
@@ -153,9 +225,17 @@
     if (calm()) return;
     const wall = document.getElementById("wall");
     if (!wall) return;
-    wall.querySelectorAll(".rt-ring-val, .wl-tv, .rt-oc .n, .rt-goal-v").forEach((el, i) => countUp(el, 0));
+    wall.querySelectorAll(".rt-ring-val, .wl-tv, .rt-oc .n, .rt-goal-v, .wl-gv").forEach((el, i) => countUp(el, 0));
     wall.querySelectorAll(".rt-bar > i, .rt-goal-track > i").forEach((el, i) => fill(el, "width", 0));
     wall.querySelectorAll(".rt-ocol > i").forEach((el, i) => fill(el, "height", 0));
+    wall.querySelectorAll(".wl-garc").forEach((el) => {
+      const end = el.style.strokeDashoffset;
+      el.style.transition = "none";
+      el.style.strokeDashoffset = el.dataset.len;
+      void el.getBoundingClientRect();
+      el.style.transition = "stroke-dashoffset 2.2s cubic-bezier(.22,1,.36,1)";
+      el.style.strokeDashoffset = end;
+    });
   };
   /* إعادة العرض كاملاً: الحلقات تُرسم من جديد ثم تبدأ العدّادات */
   const replay = () => {
