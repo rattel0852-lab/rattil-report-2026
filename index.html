@@ -64,7 +64,7 @@ nav a[aria-current]{background:#6E4A1F;color:#FBF8F2;border-color:#6E4A1F}
     <h1>التقرير السنوي لعام 2026</h1>
     <p>يُدخل كل قسم أرقامه وصوره وتصاميمه، فتظهر مباشرة في لوحة الجمعية ومقارنة الأعوام.</p>
    </div>
-   <div class="cd" aria-live="polite"><small>آخر موعد للإدخال · 29 ديسمبر 2026</small><b id="cdNum">—</b><small id="cdTxt">&nbsp;</small></div>
+   <div class="cd" aria-live="polite"><small>آخر موعد للإدخال · 3 يناير 2027</small><b id="cdNum">—</b><small id="cdTxt">&nbsp;</small></div>
   </div>
   <nav id="nav" aria-label="أقسام المنصة">
    <a href="#entry" data-v="entry" role="button">إدخال البيانات</a>
@@ -330,6 +330,14 @@ const D=[
   ['khatm','الخاتمات',[N,N,9]],
   ['programs','البرامج والمسابقات القرآنية',[N,N,14]],
   ['ben','المستفيدون من البرامج',[N,N,2100]]]},
+ {id:'sakina',name:'دار السكينة بإسكان قوى الأمن بنجران',sub:'نتاج شراكة خمس جهات حكومية وخاصة',ach:1,partnerships:1,ptTitle:'الجهات الشريكة في الدار ودور كل جهة',ptHint:'أضف كل جهة من الجهات الحكومية والخاصة الشريكة في الدار، ومجال مساهمتها، وما نتج عن الشراكة من مخرجات وأثر.',f:[
+  ['students','الطلاب والطالبات',[N,N,N]],
+  ['halaqat','الحلقات',[N,N,N]],
+  ['teachers','المعلمون والمعلمات',[N,N,N]],
+  ['khatm','الخاتمون والخاتمات',[N,N,N]],
+  ['programs','البرامج والمسابقات',[N,N,N]],
+  ['ben','المستفيدون من البرامج',[N,N,N]],
+  ['partners','الجهات الشريكة',[N,N,N],{hint:'الجهات الحكومية والخاصة الشريكة في الدار'}]]},
  {id:'init',name:'المبادرات والفعاليات',sub:'',f:[
   ['count','عدد المبادرات والفعاليات',[N,3,11]],
   ['ben','المستفيدون من المبادرات والفعاليات',[N,N,22610]],
@@ -347,13 +355,17 @@ const D=[
  {id:'res',name:'تنمية الموارد المالية',sub:'المنجزات وأهم المشاريع',projects:1,f:[
   ['projects','المشاريع المنفذة',[N,N,N]],
   ['donors','الداعمون والمانحون',[N,N,N]],
-  ['deduct','المستقطعون الشهريون',[N,N,N]]]}
+  ['deduct','المستقطعون الشهريون',[N,N,N]]]},
+ {id:'chair',name:'كلمة رئيس مجلس الإدارة',speech:1,f:[]},
+ {id:'ceo',name:'كلمة مدير الجمعية',speech:1,f:[]}
 ];
+const NOHIST=['res','sakina','chair','ceo'];
+const ideasOf=()=>D.map(d=>[d,S.entries[d.id]]).filter(([d,e])=>e&&String(e.ideas||'').trim());
 const CATS=['فعالية','تصميم','تكريم','زيارة','دورة تدريبية','أخرى'];
 const LOGO_DEPTS=['res','media'],SUP=['مالي','عيني'];
 const isLogo=m=>String(m.cat||'').startsWith('شعار:');const supOf=m=>{const t=String(m.cat||'').replace(/^شعار:\s*/,'');return t==='مانح'||t==='تاجر'?'مالي':t==='دعم عيني'?'عيني':t};
 const HUFFAZ=[34,40,42];
-const DEADLINE=new Date('2026-12-29T23:59:59+03:00');
+const DEADLINE=new Date('2027-01-03T23:59:59+03:00');
 const API=(window.RATTIL_CONFIG&&window.RATTIL_CONFIG.API_URL||'').trim();
 const API_OK=/^https:\/\/script\.google(usercontent)?\.com\//.test(API);
 const MODE=(window.claude&&window.claude.use)?'claude':(API_OK?'api':'none');
@@ -397,7 +409,7 @@ const Store={db:null,assets:null,
 };
 const srcOf=m=>m.assetId?'/_blob/'+encodeURIComponent(m.assetId):(/^https:\/\//.test(m.src||'')?m.src:'');
 const linkOf=m=>m.assetId?srcOf(m):(/^https:\/\//.test(m.link||'')?m.link:srcOf(m));
-function readableRows(o){const d=byId(o.dept);const r=d.f.map(f=>[f[1],o.values[f[0]]??'',d.dual?(o.values[f[0]+'_t']??''):'']);(o.extras||[]).forEach(x=>r.push([x.label,x.value,'']));return r}
+function readableRows(o){const d=byId(o.dept);const r=d.f.map(f=>[f[1],o.values[f[0]]??'',d.dual?(o.values[f[0]+'_t']??''):'']);(o.extras||[]).forEach(x=>r.push([x.label,x.value,'']));if(d.speech&&(o.speech||{}).text)r.push(['الكلمة: '+(o.speech.name||''),o.speech.text,'']);if(String(o.ideas||'').trim())r.push(['أفكار ومقترحات لإخراج التقرير',o.ideas,'']);return r}
 
 function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,3200)}
 function val(dept,key,tot){const e=S.entries[dept];if(!e||!e.values)return null;const v=e.values[tot?key+'_t':key];return v===''||v==null?null:+v}
@@ -410,10 +422,10 @@ tick();setInterval(tick,60000);
 
 function completion(d){const e=S.entries[d.id];const keys=d.f.map(f=>f[0]).concat(d.dual?d.f.map(f=>f[0]+'_t'):[]);
  let n=0;if(e&&e.values)keys.forEach(k=>{if(e.values[k]!==''&&e.values[k]!=null)n++});
- let total=keys.length;if(d.projects){total+=1;if(e&&((e.projects||[]).length||(e.ach||'').trim()))n++}
+ let total=keys.length;if(d.speech){total=1;if(e&&e.speech&&String(e.speech.text||'').trim())n=1}if(d.ach&&!d.projects){total+=1;if(e&&(e.ach||'').trim())n++}if(d.projects){total+=1;if(e&&((e.projects||[]).length||(e.ach||'').trim()))n++}
  return {n,total,p:total?n/total:0}}
 function renderChips(){$('chips').innerHTML=D.map(d=>{const c=completion(d);const st=c.n===0?['none','لم يبدأ']:c.n>=c.total?['done','مكتمل']:['part','جزئي'];const m=S.media.filter(x=>x.dept===d.id).length;
- return `<div class="chip"><b>${esc(d.name)}</b><div class="bar"><i style="width:${Math.round(c.p*100)}%"></i></div><small><span class="st ${st[0]}">${st[1]}</span> · ${c.n} من ${c.total} مؤشر · ${m} مرفق</small></div>`}).join('')}
+ return `<div class="chip"><b>${esc(d.name)}</b><div class="bar"><i style="width:${Math.round(c.p*100)}%"></i></div><small><span class="st ${st[0]}">${st[1]}</span> · ${d.speech?(c.n?'كُتبت الكلمة':'لم تُكتب الكلمة'):c.n+' من '+c.total+' مؤشر'} · ${m} مرفق</small></div>`}).join('')}
 
 const VIEWS=['entry','dashboard','compare','jalawi','summary'];
 let CUR=null;function curView(){if(CUR)return CUR;let v='';try{v=location.hash.slice(1)}catch(e){}return VIEWS.includes(v)?v:'entry'}
@@ -434,21 +446,33 @@ function renderForm(){const id=$('dept').value;const area=$('formArea');$('lastB
   if(d.dual)return `<div class="card fld" style="padding:14px;box-shadow:none"><b style="color:var(--head)">${esc(f[1])}</b><div class="g3" style="margin-top:8px;gap:8px"><label><small>عام 2026</small><input type="number" min="0" step="any" inputmode="decimal" id="f_${f[0]}" value="${esc(vals[f[0]]??'')}"></label><label><small>الإجمالي منذ التأسيس</small><input type="number" min="0" step="any" inputmode="decimal" id="f_${f[0]}_t" value="${esc(vals[f[0]+'_t']??'')}"></label></div>${last!=null?`<small class="hint">2025: ${fmt(last)}</small>`:''}</div>`;
   return `<label class="fld">${esc(f[1])}<input type="number" min="0" step="any" inputmode="decimal" id="f_${f[0]}" value="${esc(vals[f[0]]??'')}"><small>${last!=null?'رقم 2025: '+fmt(last,f[3]):'لا يوجد رقم سابق'}${h?' · '+esc(h):''}</small></label>`};
  const extras=(src.extras||[]);const projects=(src.projects||[]);const stories=storiesOf(src);if(!stories.length)stories.push({});
- area.innerHTML=`
+ const sp=src.speech||{};
+ area.innerHTML=d.speech?`
+ <section class="sec card"><h3>${esc(d.name)}</h3><p class="hint">تُنشر الكلمة في افتتاحية التقرير السنوي. يمكنك إرفاق صورة صاحب الكلمة من قسم الصور أسفل الصفحة.</p>
+  <div class="g3" style="margin-top:12px;gap:10px"><label>اسم صاحب الكلمة<input id="spName" value="${esc(sp.name||'')}"></label><label>الصفة<input id="spRole" value="${esc(sp.role||(id==='chair'?'رئيس مجلس الإدارة':'مدير الجمعية'))}"></label></div>
+  <label style="margin-top:10px">نص الكلمة<textarea id="spText" style="min-height:260px">${esc(sp.text||'')}</textarea></label></section>
+ ${ideasSec(src)}
+ <div class="saveBar"><button class="btn" id="save" type="button">حفظ الكلمة</button><span class="hint" id="saveMsg"></span></div>
+ ${mediaSec}`:`
  <section class="sec card"><h3>أرقام المتحقق لعام 2026</h3><p class="hint">اترك الحقل فارغاً إن لم يكن المؤشر ينطبق على قسمك هذا العام.</p><div class="g3" style="margin-top:14px">${d.f.map(field).join('')}</div>
   <h3 style="font-size:19px;margin:22px 0 8px;font-family:var(--ui)">مؤشرات إضافية خاصة بالقسم</h3><div id="xRows">${extras.map(xRow).join('')}</div><button class="btn ghost sm" id="addX" type="button">+ إضافة مؤشر</button></section>
  ${d.projects?`<section class="sec card"><h3>منجزات القسم وأهم مشاريعه</h3><label style="margin-top:10px">نبذة عن منجزات العام<textarea id="ach">${esc(src.ach||'')}</textarea></label><h3 style="font-size:19px;margin:18px 0 8px;font-family:var(--ui)">أهم المشاريع</h3><div id="pRows">${projects.map(pRow).join('')}</div><button class="btn ghost sm" id="addP" type="button">+ إضافة مشروع</button></section>`:''}
- ${d.partnerships?`<section class="sec card"><h3>الشراكات الاستراتيجية ومخرجاتها</h3><p class="hint">أضف كل شراكة استراتيجية للجمعية هذا العام: الجهة الشريكة، ومجالها، وما نتج عنها من مخرجات وأثر.</p><div id="ptRows" style="margin-top:12px">${(partsOf(src).length?partsOf(src):[{}]).map((x,i)=>ptRow(x,i+1)).join('')}</div><button class="btn ghost sm" id="addPt" type="button">+ إضافة شراكة</button></section>`:''}
+ ${d.ach&&!d.projects?`<section class="sec card"><h3>منجزات العام</h3><label style="margin-top:10px">نبذة عن منجزات العام<textarea id="ach">${esc(src.ach||'')}</textarea></label></section>`:''}
+ ${d.partnerships?`<section class="sec card"><h3>${esc(d.ptTitle||'الشراكات الاستراتيجية ومخرجاتها')}</h3><p class="hint">${esc(d.ptHint||'أضف كل شراكة استراتيجية للجمعية هذا العام: الجهة الشريكة، ومجالها، وما نتج عنها من مخرجات وأثر.')}</p><div id="ptRows" style="margin-top:12px">${(partsOf(src).length?partsOf(src):[{}]).map((x,i)=>ptRow(x,i+1)).join('')}</div><button class="btn ghost sm" id="addPt" type="button">+ إضافة شراكة</button></section>`:''}
  <section class="sec card"><h3>قصص النجاح وأبرز المنجزات</h3><p class="hint">أضف قصة لكل نجاح تريد إبرازه.</p><div id="sRows" style="margin-top:12px">${stories.map((x,i)=>sRow(x,i+1)).join('')}</div><button class="btn ghost sm" id="addS" type="button">+ إضافة قصة نجاح</button></section>
  ${LOGO_DEPTS.includes(id)?`<section class="sec card"><h3>شعارات الجهات الداعمة</h3><p class="hint">أضف شعار كل جهة دعمت الجمعية هذا العام، واكتب اسمها ونوع دعمها (مالي أو عيني). يُرفع الشعار فور الضغط على «رفع الشعارات» دون الحاجة إلى حفظ الأرقام.</p><div id="logoArea" style="margin-top:12px"></div><div id="myLogos" style="margin-top:14px"></div></section>`:''}
+ ${ideasSec(src)}
  <div class="saveBar"><button class="btn" id="save" type="button">حفظ أرقام القسم</button><span class="hint" id="saveMsg"></span></div>
- <section class="sec card"><h3>الصور والتصاميم والملفات</h3><p class="hint">صور أو PDF حتى 20 ميغابايت للملف. أضف لكل ملف عنواناً ووصفاً قصيراً وتصنيفاً، ثم اضغط «رفع».</p>
-  <div id="upArea" style="margin-top:12px"></div><div id="myMedia" style="margin-top:18px"></div></section>`;
+ ${mediaSec}`;
+ if(d.speech){$('save').onclick=save;renderUpload();renderMyMedia();return}
  $('addX').onclick=()=>{$('xRows').insertAdjacentHTML('beforeend',xRow({}));snap()};
  if(d.projects)$('addP').onclick=()=>{$('pRows').insertAdjacentHTML('beforeend',pRow({}));snap()};
  if(d.partnerships)$('addPt').onclick=()=>{const n=document.querySelectorAll('#ptRows .ptItem').length+1;$('ptRows').insertAdjacentHTML('beforeend',ptRow({},n));snap();$('ptRows').lastElementChild.querySelector('input').focus()};
  $('addS').onclick=()=>{const n=document.querySelectorAll('#sRows .sItem').length+1;$('sRows').insertAdjacentHTML('beforeend',sRow({},n));snap();const l=$('sRows').lastElementChild;l.querySelector('input').focus()};
  $('save').onclick=save;renderUpload();renderLogoUp();renderMyMedia()}
+const mediaSec=`<section class="sec card"><h3>الصور والتصاميم والملفات</h3><p class="hint">صور أو PDF حتى 20 ميغابايت للملف. أضف لكل ملف عنواناً ووصفاً قصيراً وتصنيفاً، ثم اضغط «رفع».</p>
+  <div id="upArea" style="margin-top:12px"></div><div id="myMedia" style="margin-top:18px"></div></section>`;
+const ideasSec=src=>`<section class="sec card"><h3>أفكار ومقترحات لإخراج التقرير</h3><p class="hint">إن كانت لديك فكرة جديدة أو نوعية لإخراج التقرير السنوي (تصميم، محتوى، طريقة عرض، قصة مميزة…) فاكتبها هنا. الحقل اختياري.</p><label style="margin-top:10px">فكرتك أو مقترحك<textarea id="ideas">${esc(src.ideas||'')}</textarea></label></section>`;
 const xRow=x=>`<div class="row"><label>اسم المؤشر<input data-x="l" value="${esc(x.label||'')}"></label><label>الرقم<input type="number" step="any" data-x="v" value="${esc(x.value??'')}"></label><button class="btn ghost sm" type="button" data-del>حذف</button></div>`;
 const partsOf=e=>e&&Array.isArray(e.partnerships)?e.partnerships.filter(x=>x&&(x.name||x.out)):[];
 const ptRow=(x,i)=>`<div class="sItem ptItem"><div class="sHd"><b>شراكة ${i}</b><button class="btn ghost sm" type="button" data-ptdel>حذف</button></div><div class="g3" style="gap:10px"><label>الجهة الشريكة<input data-pt="n" value="${esc(x.name||'')}"></label><label>مجال الشراكة<input data-pt="f" value="${esc(x.field||'')}" placeholder="مثال: تعليمي، مجتمعي، تقني"></label></div><label style="margin-top:10px">مخرجات الشراكة وأثرها<textarea data-pt="o">${esc(x.out||'')}</textarea></label></div>`;
@@ -459,10 +483,12 @@ function renumS(){document.querySelectorAll('#sRows .sItem .sHd b').forEach((b,i
 const pRow=p=>`<div class="row p"><label>اسم المشروع<input data-p="n" value="${esc(p.name||'')}"></label><label>وصف قصير<input data-p="d" value="${esc(p.desc||'')}"></label><button class="btn ghost sm" type="button" data-del>حذف</button></div>`;
 document.addEventListener('click',e=>{const pd=e.target.closest('[data-ptdel]');if(pd){pd.closest('.ptItem').remove();renumPt();snap();return}const sd=e.target.closest('[data-sdel]');if(sd){sd.closest('.sItem').remove();renumS();snap();return}const b=e.target.closest('[data-del]');if(b){b.parentElement.remove();snap()}});
 function collect(){const id=$('dept').value;if(!id)return null;const d=byId(id);const values={};
+ const ideas=(($('ideas')||{}).value||'').trim();
+ if(d.speech)return {dept:id,values,extras:[],projects:[],ach:'',stories:[],story:null,partnerships:[],ideas,speech:{name:$('spName').value.trim(),role:$('spRole').value.trim(),text:$('spText').value.trim()}};
  d.f.forEach(f=>{const a=$('f_'+f[0]);if(a)values[f[0]]=a.value===''?'':+a.value;if(d.dual){const b=$('f_'+f[0]+'_t');if(b)values[f[0]+'_t']=b.value===''?'':+b.value}});
  const extras=[...document.querySelectorAll('#xRows .row')].map(r=>({label:r.querySelector('[data-x=l]').value.trim(),value:r.querySelector('[data-x=v]').value})).filter(x=>x.label);
  const projects=[...document.querySelectorAll('#pRows .row')].map(r=>({name:r.querySelector('[data-p=n]').value.trim(),desc:r.querySelector('[data-p=d]').value.trim()})).filter(x=>x.name);
- return {dept:id,values,extras,projects,ach:($('ach')||{}).value||'',stories:[...document.querySelectorAll('#sRows .sItem')].map(r=>({title:r.querySelector('[data-s=t]').value.trim(),text:r.querySelector('[data-s=x]').value.trim()})).filter(x=>x.title||x.text),story:null,partnerships:[...document.querySelectorAll('#ptRows .ptItem')].map(r=>({name:r.querySelector('[data-pt=n]').value.trim(),field:r.querySelector('[data-pt=f]').value.trim(),out:r.querySelector('[data-pt=o]').value.trim()})).filter(x=>x.name||x.out)}}
+ return {dept:id,values,extras,projects,ach:($('ach')||{}).value||'',stories:[...document.querySelectorAll('#sRows .sItem')].map(r=>({title:r.querySelector('[data-s=t]').value.trim(),text:r.querySelector('[data-s=x]').value.trim()})).filter(x=>x.title||x.text),story:null,partnerships:[...document.querySelectorAll('#ptRows .ptItem')].map(r=>({name:r.querySelector('[data-pt=n]').value.trim(),field:r.querySelector('[data-pt=f]').value.trim(),out:r.querySelector('[data-pt=o]').value.trim()})).filter(x=>x.name||x.out),ideas}}
 function snap(){const c=collect();S.draft=c?{...c,name:$('byName').value,role:$('byRole').value}:null}
 document.addEventListener('input',e=>{if(e.target.closest('#formArea'))snap()});
 $('dept').addEventListener('change',()=>{S.pending=[];S.draft=null;renderForm()});
@@ -471,7 +497,7 @@ function who(){const name=$('byName').value.trim(),role=$('byRole').value.trim()
  
  if(!S.canWrite){toast('الحفظ غير متاح في هذه النسخة');return null}return {name,role}}
 async function save(){const w=who();if(!w)return;const c=collect();const btn=$('save');btn.disabled=true;$('saveMsg').textContent='جارٍ الحفظ…';
- try{await Store.saveEntry({...c,by:w,at:Date.now()});S.draft=null;$('saveMsg').textContent='';toast('حُفظت أرقام '+byId(c.dept).name)}
+ try{await Store.saveEntry({...c,by:w,at:Date.now()});S.draft=null;$('saveMsg').textContent='';toast(byId(c.dept).speech?'حُفظت '+byId(c.dept).name:'حُفظت أرقام '+byId(c.dept).name)}
  catch(err){$('saveMsg').textContent='تعذّر الحفظ: '+(err&&err.message||'خطأ غير معروف')}btn.disabled=false}
 
 function renderUpload(){const a=$('upArea');if(!a)return;
@@ -541,14 +567,16 @@ const tHist=(t,i)=>t.hist?t.hist[i]:histSum(t.p,i);
 
 function renderDash(){
  $('hero').innerHTML=TOT.map((t,i)=>{const v=sumOf(t.p);const p=pctChange(v,tHist(t,2));return `<div class="kpi${i<2?' lead':''}"><b>${fmt(v)}</b><span>${t.l}</span><em>${p==null?(t.note||'2025: '+fmt(tHist(t,2))):(p>=0?'▲ ':'▼ ')+Math.abs(Math.round(p))+'% عن 2025 ('+fmt(tHist(t,2))+')'}</em></div>`}).join('');
- $('dashDepts').innerHTML=D.filter(d=>d.id!=='jalawi').map(d=>'<div class="div"><i></i></div>'+deptBlock(d)).join('')}
+ $('dashDepts').innerHTML=D.filter(d=>d.speech).map(speechBlock).join('')+D.filter(d=>d.id!=='jalawi'&&!d.speech).map(d=>'<div class="div"><i></i></div>'+deptBlock(d)).join('')}
+function speechBlock(d){const e=S.entries[d.id],sp=e&&e.speech;if(!sp||!String(sp.text||'').trim())return '';const ph=S.media.filter(m=>m.dept===d.id&&m.type==='image');
+ return `<div class="div"><i></i></div><section class="dept"><div class="dhd"><div><h2>${esc(d.name)}</h2>${sp.name?`<small>${esc(sp.name)}${sp.role?' · '+esc(sp.role):''}</small>`:''}</div></div><div class="story" style="white-space:pre-line">${ph.length?`<div class="lgI" style="float:left;width:120px;height:140px;margin:0 0 10px 16px;border-radius:12px;background:url('${esc(srcOf(ph[0]))}') center/cover"></div>`:''}<p>${esc(sp.text)}</p></div></section>`}
 function deptBlock(d){const e=S.entries[d.id];const ms=S.media.filter(m=>m.dept===d.id&&!isLogo(m));const lgs=S.media.filter(m=>m.dept===d.id&&isLogo(m));const f=S.filter[d.id]||'الكل';
  const cats=['الكل',...CATS.filter(c=>ms.some(m=>m.cat===c))];const shown=f==='الكل'?ms:ms.filter(m=>m.cat===f);
  const nums=d.f.filter(x=>val(d.id,x[0])!=null).map(x=>`<div class="num"><b>${fmt(val(d.id,x[0]),x[3])}</b><span>${esc(x[1])}</span>${chg(val(d.id,x[0]),x[2][2])}</div>`)
   .concat((e&&e.extras||[]).map(x=>`<div class="num"><b>${fmt(x.value)}</b><span>${esc(x.label)}</span></div>`));
  return `<section class="dept${d.w?' w':''}"><div class="dhd"><div><h2>${esc(d.name)}${d.w?'<span class="wtag">القسم النسائي</span>':''}</h2>${d.sub?`<small>${esc(d.sub)}</small>`:''}</div><small>${e&&e.by?'أدخلها: '+esc(e.by.name)+' · '+esc(e.by.role):'لم تُدخل بيانات بعد'}</small></div>
  ${nums.length?`<div class="nums">${nums.join('')}</div>`:'<p class="empty">بانتظار إدخال القسم.</p>'}
- ${d.projects&&e?`${e.ach?`<div class="story"><h3>منجزات العام</h3><p>${esc(e.ach)}</p></div>`:''}${(e.projects||[]).length?`<div class="proj">${e.projects.map(p=>`<div><b>◆ ${esc(p.name)}</b>${p.desc?`<p>${esc(p.desc)}</p>`:''}</div>`).join('')}</div>`:''}`:''}
+ ${(d.projects||d.ach)&&e?`${e.ach?`<div class="story"><h3>منجزات العام</h3><p>${esc(e.ach)}</p></div>`:''}${(e.projects||[]).length?`<div class="proj">${e.projects.map(p=>`<div><b>◆ ${esc(p.name)}</b>${p.desc?`<p>${esc(p.desc)}</p>`:''}</div>`).join('')}</div>`:''}`:''}
  ${partsOf(e).length?`<div class="lgBox"><h3>الشراكات الاستراتيجية</h3><div class="ptList">${partsOf(e).map(x=>`<div class="pt"><b>◆ ${esc(x.name||'شراكة')}</b>${x.field?`<span class="tag">${esc(x.field)}</span>`:''}${x.out?`<p>${esc(x.out)}</p>`:''}</div>`).join('')}</div></div>`:''}
  ${storiesOf(e).map(x=>`<div class="story"><h3>${esc(x.title||'أبرز منجز')}</h3><p>${esc(x.text||'')}</p></div>`).join('')}
  ${lgs.length?`<div class="lgBox"><h3>شركاء النجاح والجهات الداعمة</h3>${logoWall(lgs)}</div>`:''}
@@ -561,7 +589,7 @@ function grHTML(cur,prev){const p=pctChange(cur,prev);if(p==null)return '<span c
 function renderCompare(){
  $('cmpBig').innerHTML=TOT.slice(0,4).map(t=>{const vals=[0,1,2].map(i=>tHist(t,i)).concat(sumOf(t.p));
   return `<div class="card" style="padding:18px"><div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:6px"><b style="color:var(--head);font-size:17px">${t.l}</b>${grHTML(vals[3],vals[2])}</div>${barsHTML(vals)}${t.hist?'<p class="hint" style="font-size:12.5px">2023–2025: الأرقام المعتمدة من الجمعية</p>':''}</div>`}).join('');
- $('cmpDepts').innerHTML=D.filter(d=>d.id!=='res').map(d=>`<section class="cmpdept card"><h3>${esc(d.name)}</h3>${d.id==='jalawi'?'<p class="hint">لا تتوفر أرقام سنوية سابقة مفصّلة إلا لعام 2025.</p>':''}${d.f.map(f=>{const vals=f[2].concat(val(d.id,f[0]));
+ $('cmpDepts').innerHTML=D.filter(d=>!NOHIST.includes(d.id)).map(d=>`<section class="cmpdept card"><h3>${esc(d.name)}</h3>${d.id==='jalawi'?'<p class="hint">لا تتوفر أرقام سنوية سابقة مفصّلة إلا لعام 2025.</p>':''}${d.f.map(f=>{const vals=f[2].concat(val(d.id,f[0]));
   return `<div class="ind"><span>${esc(f[1])}</span>${barsHTML(vals,f[3])}${grHTML(vals[3],vals[2])}</div>`}).join('')}</section>`).join('')}
 
 function renderJalawi(){const d=byId('jalawi'),e=S.entries.jalawi,ms=S.media.filter(m=>m.dept==='jalawi');
@@ -574,17 +602,19 @@ function renderJalawi(){const d=byId('jalawi'),e=S.entries.jalawi,ms=S.media.fil
  ${ms.length?`<div class="div"><i></i></div><section class="dept w"><div class="dhd"><h2>الصور والتصاميم</h2></div><div class="gal">${tiles(ms)}</div></section>`:''}`}
 
 function summaryParts(){const out=[];
+ D.filter(d=>d.speech).forEach(d=>{const sp=(S.entries[d.id]||{}).speech;if(sp&&String(sp.text||'').trim())out.push({h:d.name,li:[],q:[[[sp.name,sp.role].filter(Boolean).join(' · ')||d.name,sp.text]]})});
  out.push({h:'الأرقام الرئيسة',li:TOT.map(t=>{const v=sumOf(t.p),p=pctChange(v,tHist(t,2));return `${t.l}: ${fmt(v)}${p!=null?` (${p>=0?'+':''}${Math.round(p)}% عن 2025)`:''}`})});
- D.forEach(d=>{const e=S.entries[d.id];const li=[];
+ D.filter(d=>!d.speech).forEach(d=>{const e=S.entries[d.id];const li=[];
   d.f.forEach(f=>{const v=val(d.id,f[0]);if(v!=null){const p=pctChange(v,f[2][2]);li.push(`${f[1]}: ${fmt(v,f[3])}${d.dual&&val(d.id,f[0],1)!=null?` (الإجمالي منذ التأسيس: ${fmt(val(d.id,f[0],1))})`:''}${p!=null?` (${p>=0?'+':''}${Math.round(p)}% عن 2025)`:''}`)}});
   (e&&e.extras||[]).forEach(x=>li.push(`${x.label}: ${fmt(x.value)}`));
-  const q=[];if(d.projects&&e){if(e.ach)q.push(['منجزات العام',e.ach]);(e.projects||[]).forEach(p=>q.push(['مشروع: '+p.name,p.desc]))}
+  const q=[];if((d.projects||d.ach)&&e){if(e.ach)q.push(['منجزات العام',e.ach]);(e.projects||[]).forEach(p=>q.push(['مشروع: '+p.name,p.desc]))}
   partsOf(e).forEach(x=>q.push(['شراكة: '+(x.name||'')+(x.field?' ('+x.field+')':''),x.out]));
   storiesOf(e).forEach(x=>q.push([x.title||'أبرز منجز',x.text]));
   const lgs=S.media.filter(m=>m.dept===d.id&&isLogo(m));SUP.forEach(t=>{const n=lgs.filter(m=>supOf(m)===t).map(m=>m.title);if(n.length)q.push(['الجهات الداعمة (دعم '+t+')',n.join('، ')])});
-  out.push({h:d.name,li,q,m:S.media.filter(x=>x.dept===d.id).length,by:e&&e.by})});return out}
-function renderSummary(){$('sumBody').innerHTML=summaryParts().map(s=>`<h3>${esc(s.h)}</h3>${s.li.length?`<ul>${s.li.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<p class="empty">لم تُدخل أرقام بعد.</p>'}${(s.q||[]).map(([t,x])=>`<div class="q"><b>${esc(t)}</b>${x?'<br>'+esc(x):''}</div>`).join('')}${s.m!=null?`<p class="hint">المرفقات: ${s.m} ملف${s.by?' · أدخلها: '+esc(s.by.name)+' ('+esc(s.by.role)+')':''}</p>`:''}`).join('')}
-function summaryText(){return 'التقرير الموجز لجمعية رتّل لعام 2026\n\n'+summaryParts().map(s=>`◆ ${s.h}\n${s.li.map(x=>'- '+x).join('\n')||'- لم تُدخل أرقام بعد'}${(s.q||[]).map(([t,x])=>`\n${t}: ${x||''}`).join('')}${s.m!=null?`\nالمرفقات: ${s.m}`:''}`).join('\n\n')}
+  out.push({h:d.name,li,q,m:S.media.filter(x=>x.dept===d.id).length,by:e&&e.by})});
+ const ids=ideasOf();if(ids.length)out.push({h:'أفكار ومقترحات لإخراج التقرير',li:[],q:ids.map(([d,e])=>[d.name+(e.by?' · '+e.by.name:''),e.ideas])});return out}
+function renderSummary(){$('sumBody').innerHTML=summaryParts().map(s=>`<h3>${esc(s.h)}</h3>${s.li.length?`<ul>${s.li.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:(s.q&&s.q.length?'':'<p class="empty">لم تُدخل أرقام بعد.</p>')}${(s.q||[]).map(([t,x])=>`<div class="q"><b>${esc(t)}</b>${x?'<br>'+esc(x):''}</div>`).join('')}${s.m!=null?`<p class="hint">المرفقات: ${s.m} ملف${s.by?' · أدخلها: '+esc(s.by.name)+' ('+esc(s.by.role)+')':''}</p>`:''}`).join('')}
+function summaryText(){return 'التقرير الموجز لجمعية رتّل لعام 2026\n\n'+summaryParts().map(s=>`◆ ${s.h}\n${s.li.map(x=>'- '+x).join('\n')||(s.q&&s.q.length?'':'- لم تُدخل أرقام بعد')}${(s.q||[]).map(([t,x])=>`\n${t}: ${x||''}`).join('')}${s.m!=null?`\nالمرفقات: ${s.m}`:''}`).join('\n\n')}
 $('cpSum').onclick=async()=>{try{await navigator.clipboard.writeText(summaryText());toast('نُسخ النص')}catch(e){toast('تعذّر النسخ')}};
 $('dlSum').onclick=async()=>{renderSummary();const html=`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>التقرير الموجز 2026</title><style>body{font-family:"thmanyah sans",Tahoma,sans-serif;color:#2B2925;max-width:820px;margin:40px auto;line-height:1.8}h1,h3{color:#3B2814}h1{border-bottom:4px solid #C49958;padding-bottom:8px}h3{border-bottom:1px solid #E7D6BC;padding-bottom:4px;margin-top:28px}ul{list-style:none;padding:0}li::before{content:"◆ ";color:#C49958}.q{background:#F3EADB;padding:10px 14px;border-radius:10px;margin:8px 0}.hint{color:#8C8173;font-size:13px}</style></head><body><p style="color:#6E4A1F;font-weight:bold">جمعية رتّل لتحفيظ القرآن الكريم بمنطقة نجران</p><h1>التقرير الموجز لعام 2026</h1>${$('sumBody').innerHTML}</body></html>`;
  const name='التقرير الموجز 2026.html';
